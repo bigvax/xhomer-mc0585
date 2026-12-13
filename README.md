@@ -8,7 +8,7 @@
 
 [Установка и настройка клавиатуры](doc/mc7004-ru.md) · [Конфигурация](xhomer.cfg) · [Руководство Xhomer](doc/ru/README.md)
 
-![Ctrl+Esc — управление скоростью, настройки МС 7004 и сведения о Xhomer 1.1.0](doc/xhomer-menu-ru.png?v=1.1.0)
+![Ctrl+Esc — управление скоростью, настройки МС 7004 и сведения о Xhomer 1.1.0](doc/xhomer-menu-1.1.0-ru.png)
 
 ## Сборка в Kubuntu с X11
 
