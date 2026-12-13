@@ -13,14 +13,29 @@
 ## Сборка в Kubuntu с X11
 
 ```sh
-sudo apt install git build-essential libx11-dev python3
+sudo apt install git build-essential libx11-dev python3 xz-utils
 git clone https://github.com/bigvax/xhomer-mc0585.git
 cd xhomer-mc0585
 make -j"$(nproc)" USE_CURSES=N USE_SDL=N
 sh tests/mc7004.sh
 ```
 
-Для запуска МС 0585 понадобятся собственные ПЗУ `roms/mc0585.rom` и образ диска. В стандартной конфигурации выбран `DISKS/dw0-yo.rd`. В [инструкции](doc/mc7004-ru.md) описаны запуск с обычным диском и создание отдельной копии ПРОС 2.03 с символами Ё, ё и №.
+## ПРОС 2.03 с играми
+
+[Скачать оба образа диска одним архивом](https://github.com/bigvax/xhomer-mc0585/raw/refs/heads/sdlhomer/images/pros-2.03-games.tar.xz) · [SHA-256](images/SHA256SUMS)
+
+Архив уже есть в клоне. Для запуска поместите своё ПЗУ МС 0585 в `roms/mc0585.rom`. Из корня проекта выполните
+
+```sh
+sha256sum -c images/SHA256SUMS &&
+mkdir -p DISKS PRODISKS &&
+tar -xJkf images/pros-2.03-games.tar.xz -C DISKS dw0-yo.rd &&
+./xhomer
+```
+
+Команда извлекает только копию с ё, Ё и №. Она подходит для штатного `xhomer.cfg`. Ключ `-k` защищает существующий диск от перезаписи. В дальнейшем запускайте `./xhomer` без повторной распаковки.
+
+В архиве также есть исходный образ `pros-2.03-10m-pc.rd`. [Выбор образа и настройка клавиатуры](doc/mc7004-ru.md#2-подготовка-пзу-и-диска).
 
 ## Управление в X11
 
