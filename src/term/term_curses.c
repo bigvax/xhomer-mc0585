@@ -49,6 +49,8 @@
 #include <string.h>
 
 #include <curses.h>
+#include <locale.h>
+#include "../pro_menu_ru.h"
 
 #include "../pro_defs.h"
 #include "../pro_lk201.h"
@@ -358,6 +360,7 @@ LOCAL int pro_screen_init_curses ()
    {
       initialized = 1;
 
+      setlocale(LC_CTYPE, "");
       initscr(); cbreak(); noecho(); nonl(); start_color();
       if ((main_window = newwin(0, 0, 0, 0))==0)
 	 return PRO_FAIL;
@@ -736,6 +739,8 @@ void pro_curses_overlay_print(int x, int y, int xnor, int font, char *text)
       {
 	 waddch(overlay_window, *text);
       }
+      else if ((unsigned char)*text - 128u < MENU_RU_COUNT)
+         waddstr(overlay_window, menu_ru_letters[(unsigned char)*text - 128]);
       else switch (*text)
       {
 	 case 24: waddch(overlay_window, ACS_ULCORNER); break;

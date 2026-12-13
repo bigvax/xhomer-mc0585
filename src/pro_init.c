@@ -25,6 +25,7 @@
 #include <unistd.h>
 
 #include "term/term_gfx.h"
+#include "pro_mc7004.h"
 
 #ifdef __hpux__
 #define seteuid(euid) setresuid(-1,(euid),-1)
@@ -148,6 +149,11 @@ int	i, j;
 	  *dev = &pro_lk201;
 	  *port = 0;
 	}
+	else if (dev == &pro_kb && scmp(s1, "mc7004\0", -1, 1, 1, 1) > -1)
+	{
+	  *dev = &pro_mc7004;
+	  *port = 0;
+	}
 	else if (scmp(s1, "digipad\0", -1, 1, 1, 1) > -1)
 	{
 	  *dev = &pro_digipad;
@@ -164,8 +170,29 @@ int	i, j;
 	return j;
 }
 
-
 /* Main PRO reset routine */
+
+LOCAL int load_boot_rom(const char *filename)
+{
+	unsigned char bytes[16384];
+	FILE *fp = fopen(filename, "rb");
+	int i, ok;
+
+	if (!fp) {
+	  perror(filename);
+	  return 0;
+	}
+	ok = fread(bytes, 1, sizeof(bytes), fp) == sizeof(bytes) &&
+	     getc(fp) == EOF && !ferror(fp);
+	fclose(fp);
+	if (!ok) {
+	  fprintf(stderr, "Invalid boot ROM %s: expected 16384 bytes\n", filename);
+	  return 0;
+	}
+	for (i = 0; i < 8192; ++i)
+	  ROM[i] = bytes[2*i] | (bytes[2*i + 1] << 8);
+	return 1;
+}
 
 void pro_reset ()
 {
@@ -179,11 +206,12 @@ char		*stra, *strv[MAXPAR];
 unsigned char	h, l;
 int		i, j, k, len, linenum, numpar, error, file_found;
 char		*strtmp;
+int		custom_rom = 0;
 
 
 	printf("\n");
 	printf("XHOMER: Digital Pro/350 emulator (version %s)\n", PRO_VERSION);
-	printf("(Press ctrl-F1, while the emulator window has focus, to access the control menu)\n");
+	printf("Меню управления Xhomer открывается по Ctrl+Esc.\n");
 	printf("\n");
 
 	seteuid(getuid());
@@ -191,29 +219,13 @@ char		*strtmp;
 	pro_csr = PRO_CSR_INIT;
 
 	pro_led = 0;
+	pro_mc7004_lk_digits = 0;
+	pro_screen_scanlines = 0;
+	pro_mc7004_pc105 = 0;
+	pro_mc7004_extra = 0;
 
 
 #ifndef BUILTIN_ROMS
-	/* Load boot/diagnostic ROM */
-
-	fptr = fopen("pro350.rom","r");
-
-	if (fptr == NULL)
-	{
-	  printf("Unable to open pro350.rom\n");
-	  exit(0);
-	}
-
-	for(i=0 ; i<8192; i++)
-	{
-	  l = getc(fptr);
-	  h = getc(fptr);
-	  ROM[i] = h*256+l;
-	}
-	  
-	fclose(fptr);
-
-
 	/* Load ID ROM */
 
 	fptr = fopen("id.rom","r");
@@ -348,7 +360,7 @@ char		*strtmp;
 	  if (getcwd(str1, 1000) == NULL)
 	    sprintf(str1, ".");
 
-	  sprintf(filename, "%s/%s", str1, "xhomer.cfg");
+	  sprintf(filename, "%.1000s/%s", str1, "xhomer.cfg");
 	  fptr = fopen(filename,"r");
 
 	  if (fptr != NULL)
@@ -382,7 +394,7 @@ char		*strtmp;
 	          str2[j++] = 0;
 	          break;
 	        }
-	        else if ((str1[i] > 32) || (str1[i] == 0))
+	        else if (((unsigned char)str1[i] > 32) || (str1[i] == 0))
 	          str2[j++] = str1[i];
 
 	      /* Filter blank lines */
@@ -412,9 +424,46 @@ char		*strtmp;
 
 	        error = 0;
 
+	        /* Boot ROM file */
+
+	        if (scmp(stra, "rom\0", -1, 1, 1, numpar) > -1)
+	        {
+	          if (!load_boot_rom(strv[0]))
+	            exit(EXIT_FAILURE);
+	          custom_rom = 1;
+	          printf("Loaded ROM: %s\n", strv[0]);
+	        }
+	        else if (scmp(stra, "mc7004_pc105", -1, 1, 1, numpar) > -1)
+	        {
+	          if (scmp(strv[0], "on", -1, 1, 1, 1) > -1)
+	            pro_mc7004_pc105 = 1;
+	          else if (scmp(strv[0], "off", -1, 1, 1, 1) > -1)
+	            pro_mc7004_pc105 = 0;
+	          else
+	            error = 1;
+	        }
+	        else if (scmp(stra, "mc7004_extra", -1, 1, 1, numpar) > -1)
+	        {
+	          if (scmp(strv[0], "on", -1, 1, 1, 1) > -1)
+	            pro_mc7004_extra = 1;
+	          else if (scmp(strv[0], "off", -1, 1, 1, 1) > -1)
+	            pro_mc7004_extra = 0;
+	          else
+	            error = 1;
+	        }
+	        else if (scmp(stra, "mc7004_digits", -1, 1, 1, numpar) > -1)
+	        {
+	          if (scmp(strv[0], "original", -1, 1, 1, 1) > -1)
+	            pro_mc7004_lk_digits = 0;
+	          else if (scmp(strv[0], "lk201", -1, 1, 1, 1) > -1)
+	            pro_mc7004_lk_digits = 1;
+	          else
+	            error = 1;
+	        }
+
 	        /* RD hard drive */
 
-	        if ((i = scmp(stra, "rd", 0, 1, 4, numpar)) > -1)
+	        else if ((i = scmp(stra, "rd", 0, 1, 4, numpar)) > -1)
 	        {
 	          if (pro_rd_file != NULL)
 	            free(pro_rd_file);
@@ -553,6 +602,16 @@ char		*strtmp;
 	        }
 
 	        /* Screen scale factors */
+
+	        else if (scmp(stra, "scanlines", -1, 1, 1, numpar) > -1)
+	        {
+	          if (scmp(strv[0], "off", -1, 1, 1, 1) > -1)
+	            pro_screen_scanlines = 0;
+	          else if (scmp(strv[0], "on", -1, 1, 1, 1) > -1)
+	            pro_screen_scanlines = 1;
+	          else
+	            error = 1;
+	        }
 
 	        else if (scmp(stra, "window_scale", -1, 1, 1, numpar) > -1)
 	        {
@@ -714,6 +773,12 @@ char		*strtmp;
 	  fclose(fptr);
 	}
 
+#ifndef BUILTIN_ROMS
+	if (!custom_rom && !load_boot_rom("pro350.rom"))
+	  exit(EXIT_FAILURE);
+#else
+	(void)custom_rom;
+#endif
 	pro_gfx_drivers_init();
 
 	pro_eq_reset();

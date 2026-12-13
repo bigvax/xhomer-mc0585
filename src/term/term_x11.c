@@ -57,6 +57,11 @@
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/keysym.h>
+#include <X11/XKBlib.h>
+#include <ctype.h>
+#ifdef __linux__
+#include <unistd.h>
+#endif
 #ifdef SHM
 #include <X11/extensions/XShm.h>
 #include <sys/ipc.h>
@@ -76,9 +81,10 @@
 #include <math.h>
 
 #include "../pro_defs.h"
-#include "../pro_lk201.h"
+#include "../pro_mc7004.h"
 
 #include "../pro_font.h"
+#include "../pro_font_ru.h"
 
 #include "term_gfx.h"
 
@@ -111,7 +117,7 @@ LOCAL int 		ProDepth;			/* color depth */
 const long 		ProEventMask = ExposureMask | KeyPressMask
 	                               | KeyReleaseMask | PointerMotionMask
 	                               | ButtonPressMask | ButtonReleaseMask
-	                               | EnterWindowMask | LeaveWindowMask;
+	                               | EnterWindowMask | LeaveWindowMask | FocusChangeMask;
 
 LOCAL unsigned long	ProWhitePixel;
 LOCAL unsigned long	ProBlackPixel;
@@ -202,12 +208,8 @@ LOCAL void pro_x11_overlay_print_char(int x, int y, int xnor, int font, char ch)
 {
 int	sx, sy, sx0, sy0; /* screen coordinates */
 int	i, pix, pnum, opix, vindex;
-int	charint;
+unsigned glyph_row;
 
-
-	charint = ((int)ch) - PRO_FONT_FIRSTCHAR;
-	if ((charint < 0) || (charint>(PRO_FONT_NUMCHARS-1)))
-	  charint = 32 - PRO_FONT_FIRSTCHAR;
 
 	sx0 = x * 12;
 	sy0 = y * 10;
@@ -217,6 +219,7 @@ int	charint;
 	for(y=0; y<10; y++)
 	{
 	  sy = sy0 + y;
+	  glyph_row = menu_font_row(font, (unsigned char)ch, y);
 
 	  for(x=0; x<12; x++)
 	  {
@@ -224,7 +227,7 @@ int	charint;
 
 	    /* Set color */
 
-	    if (((pro_overlay_font[font][charint][y] >> (11-x)) & 01) == 0)
+	    if (((glyph_row >> (11-x)) & 01) == 0)
 	      pix = blackpixel;
 	    else
 	      pix = whitepixel;
@@ -614,6 +617,131 @@ LOCAL void pro_keyboard_fifo_put (int key)
 }
 
 
+/* Use physical PC positions even when Xwayland only advertises one group.
+   Leave the normal LK201 path (including its symbolic lookup) alone. */
+static KeySym mc_positions[256];
+static int mc_scroll_down;
+static Window map_window;
+static XImage *map_image;
+static Atom map_delete;
+static void toggle_keymap(void);
+static void draw_keymap(void);
+static void close_keymap(void);
+
+static KeySym pc_position(const char *name)
+{
+    static const char *rows[] = {"1234567890-=", "qwertyuiop[]", "asdfghjkl;'", "zxcvbnm,./"};
+    const char *row = NULL;
+    int index;
+    if (!memcmp(name, "LFSH", 4)) return XK_Shift_L;
+    if (!memcmp(name, "RTSH", 4)) return XK_Shift_R;
+    if (!memcmp(name, "LCTL", 4)) return XK_Control_L;
+    if (!memcmp(name, "RCTL", 4)) return XK_Control_R;
+    if (!memcmp(name, "TLDE", 4)) return XK_grave;
+    if (!memcmp(name, "BKSL", 4)) return XK_backslash;
+    if (!memcmp(name, "SCLK", 4)) return XK_Scroll_Lock;
+    if (name[0] != 'A' || name[2] < '0' || name[2] > '1' ||
+        name[3] < '0' || name[3] > '9') return NoSymbol;
+    switch (name[1]) {
+    case 'E': row = rows[0]; break;
+    case 'D': row = rows[1]; break;
+    case 'C': row = rows[2]; break;
+    case 'B': row = rows[3]; break;
+    default: return NoSymbol;
+    }
+    index = 10 * (name[2] - '0') + name[3] - '0' - 1;
+    return index >= 0 && index < (int)strlen(row) ? (KeySym)row[index] : NoSymbol;
+}
+
+static void mc_load_positions(void)
+{
+    int i;
+    Bool supported;
+    XkbDescPtr desc;
+    memset(mc_positions, 0, sizeof(mc_positions));
+    desc = XkbGetKeyboard(ProDisplay, XkbAllComponentsMask, XkbUseCoreKbd);
+    if (desc && desc->names && desc->names->keys)
+        for (i = desc->min_key_code; i <= desc->max_key_code; ++i)
+            mc_positions[i] = pc_position(desc->names->keys[i].name);
+    if (desc) XkbFreeKeyboard(desc, XkbAllComponentsMask, True);
+    XkbSetDetectableAutoRepeat(ProDisplay, True, &supported);
+}
+
+static int mc_position_code(KeySym sym)
+{
+    switch (sym) {
+    case XK_Shift_L: return MC_SHIFT_L;
+    case XK_Shift_R: return MC_SHIFT_R;
+    case XK_Control_R: return MC_RCTRL;
+    case XK_Insert: case XK_KP_Insert: return PRO_LK201_HELP;
+    case XK_Scroll_Lock: return MC_MAP;
+    case XK_Cyrillic_shorti: return PRO_LK201_Q;
+    case XK_Cyrillic_tse: return PRO_LK201_W;
+    case XK_Cyrillic_u: return PRO_LK201_E;
+    case XK_Cyrillic_ka: return PRO_LK201_R;
+    case XK_Cyrillic_io: return PRO_LK201_TICK;
+    case XK_Cyrillic_en: return PRO_LK201_Y;
+    case XK_Cyrillic_ghe: return PRO_LK201_U;
+    case XK_Cyrillic_sha: return PRO_LK201_I;
+    case XK_Cyrillic_shcha: return PRO_LK201_O;
+    case XK_Cyrillic_ze: return PRO_LK201_P;
+    case XK_Cyrillic_ha: return PRO_LK201_LEFTB;
+    case XK_Cyrillic_hardsign: return PRO_LK201_RIGHTB;
+    case XK_Cyrillic_ef: return PRO_LK201_A;
+    case XK_Cyrillic_yeru: return PRO_LK201_S;
+    case XK_Cyrillic_ve: return PRO_LK201_D;
+    case XK_Cyrillic_a: return PRO_LK201_F;
+    case XK_Cyrillic_pe: return PRO_LK201_G;
+    case XK_Cyrillic_er: return PRO_LK201_H;
+    case XK_Cyrillic_o: return PRO_LK201_J;
+    case XK_Cyrillic_el: return PRO_LK201_K;
+    case XK_Cyrillic_de: return PRO_LK201_L;
+    case XK_Cyrillic_zhe: return PRO_LK201_SEMI;
+    case XK_Cyrillic_e: return PRO_LK201_QUOTE;
+    case XK_Cyrillic_ya: return PRO_LK201_Z;
+    case XK_Cyrillic_che: return PRO_LK201_X;
+    case XK_Cyrillic_es: return PRO_LK201_C;
+    case XK_Cyrillic_em: return PRO_LK201_V;
+    case XK_Cyrillic_i: return PRO_LK201_B;
+    case XK_Cyrillic_te: return PRO_LK201_N;
+    case XK_Cyrillic_softsign: return PRO_LK201_M;
+    case XK_Cyrillic_be: return PRO_LK201_COMMA;
+    case XK_Cyrillic_yu: return PRO_LK201_PERIOD;
+    case XK_Cyrillic_ie: return PRO_LK201_T;
+    default: return pro_keyboard_lookup_down(sym);
+    }
+}
+
+static void mc_x_event(KeySym sym, unsigned int code, int down)
+{
+    int pos = mc_position_code(code < 256 && mc_positions[code] ? mc_positions[code] : sym);
+    if (pos == MC_MAP) {
+        if (down && !mc_scroll_down) toggle_keymap();
+        mc_scroll_down = down;
+    } else {
+        pro_mc7004_event(pos, down, pro_keyboard_fifo_put);
+    }
+}
+
+static void mc_focus(int gain)
+{
+    int left = 0, right = 0, ctrl = 0, i;
+    char state[32];
+    mc_scroll_down = 0;
+    if (gain) {
+        XQueryKeymap(ProDisplay, state);
+        for (i = 8; i < 256; ++i) {
+            KeySym sym;
+            if (!(state[i / 8] & (1 << (i % 8)))) continue;
+            sym = mc_positions[i] ? mc_positions[i] : XkbKeycodeToKeysym(ProDisplay, i, 0, 0);
+            if (sym == XK_Shift_L) left = 1;
+            if (sym == XK_Shift_R) right = 1;
+            if (sym == XK_Control_L) ctrl = 1;
+        }
+    }
+    pro_mc7004_focus(left, right, ctrl, pro_keyboard_fifo_put);
+}
+
 /* External keyboard polling routine */
 
 int pro_x11_keyboard_get ()
@@ -672,7 +800,7 @@ char	keys[32];
 
 	  if (oldkey != curkey) 
 	  {
-	    key = XKeycodeToKeysym(ProDisplay, i, 0);
+	    key = XkbKeycodeToKeysym(ProDisplay, i, 0, 0);
 
 	    if (curkey == 0)
 	      key = pro_keyboard_lookup_up(key);
@@ -739,6 +867,7 @@ int			old_uid = geteuid();
 	  }
 
 	  ProScreen = DefaultScreen (ProDisplay);
+	  mc_load_positions();
 
 	  ProDepth = DefaultDepth (ProDisplay, ProScreen);
 
@@ -1189,7 +1318,8 @@ int			old_uid = geteuid();
 
 	  /* Make emulator state consistent with keyboard state */
 
-	  pro_x11_screen_update_keys();
+	  if (MC_ACTIVE) mc_focus(1);
+	  else pro_x11_screen_update_keys();
 
 
 	  /* Initialize the overlay frame buffer */
@@ -1401,6 +1531,7 @@ XWindowAttributes	winattr;
 	  if (pro_libc_workaround)
 	    printf("15 DDD\r\n");
 
+	  close_keymap();
 	  XFreeGC (ProDisplay, ProGC);
 
 	  if (pro_libc_workaround)
@@ -1412,6 +1543,8 @@ XWindowAttributes	winattr;
 	    printf("17 DDD\r\n");
 
 	  XCloseDisplay (ProDisplay);
+	  ProDisplay = NULL;
+	  ProWindow = None;
 
 	  if (pro_libc_workaround)
 	    printf("18 DDD\r\n");
@@ -1606,7 +1739,7 @@ LOCAL int XCheckMaskEvent_nohang(Display* dpy, long event_mask, XEvent* event)
    }
    sigprocmask(SIG_BLOCK, &checkmask, &oldmask);
    event_return = XCheckMaskEvent(dpy, event_mask, event);
-   sigprocmask(SIG_UNBLOCK, &oldmask, 0);
+   sigprocmask(SIG_SETMASK, &oldmask, 0);
    return event_return;
 }
 
@@ -1628,6 +1761,11 @@ int		eventtype;
 
 	/* XXX bug workaround */
 
+	if (map_window && (!MC_ACTIVE ||
+	    (XCheckTypedWindowEvent(ProDisplay, map_window, ClientMessage, &event) &&
+	     (Atom)event.xclient.data.l[0] == map_delete)))
+	  close_keymap();
+
 	while (XCheckMaskEvent_nohang(ProDisplay, ProEventMask, (XEvent *)&event))
 	{
 	  eventtype = event.type;
@@ -1639,7 +1777,17 @@ int		eventtype;
 
 	  switch (eventtype)
 	  {
+	    case FocusOut:
+	    case FocusIn:
+	      if (MC_ACTIVE && event.xfocus.mode == NotifyNormal)
+	        mc_focus(eventtype == FocusIn);
+	      break;
+
 	    case Expose:
+	      if (event.xexpose.window == map_window) {
+	        if (map_window && !event.xexpose.count) draw_keymap();
+	        break;
+	      }
 	      expose = 1;
 	      break;
 
@@ -1657,6 +1805,10 @@ int		eventtype;
 #endif
 #endif
 	      key = XLookupKeysym((XKeyEvent*)&event, 0);
+	      if (MC_ACTIVE) {
+	        mc_x_event(key, event.xkey.keycode, eventtype == KeyPress);
+	        break;
+	      }
 	      key = pro_keyboard_lookup_down(key);
 	      if (key != PRO_NOCHAR)
 	        pro_keyboard_fifo_put(key);
@@ -1676,6 +1828,10 @@ int		eventtype;
 #endif
 #endif
 	      key = XLookupKeysym((XKeyEvent*)&event, 0);
+	      if (MC_ACTIVE) {
+	        mc_x_event(key, event.xkey.keycode, eventtype == KeyPress);
+	        break;
+	      }
 	      key = pro_keyboard_lookup_up(key);
 	      if (key != PRO_NOCHAR)
 	        pro_keyboard_fifo_put(key);
@@ -1748,7 +1904,7 @@ int		eventtype;
 	        pro_x11_screen_save_old_keyboard();
 	        pro_mouse_in = 1;
 	        pro_x11_screen_restore_keyboard();
-	        pro_x11_screen_update_keys();
+	        if (!MC_ACTIVE) pro_x11_screen_update_keys();
 	      }
 	      break;
 
@@ -2009,14 +2165,18 @@ unsigned char	*image_data;
 	        if (pro_screen_full == 0)
 #endif
 	        {
+		  int line, count = pro_screen_scanlines ? 1 : pro_screen_window_scale;
+		  for (line = 0; line < count; ++line) {
+		    int dest_y = y * pro_screen_window_scale + line;
 #ifdef SHM
-		  if (shm_present)
-		    XShmPutImage(ProDisplay, ProWindow, ProGC, pro_image, x, y,
-		                 x, y*pro_screen_window_scale, PRO_VID_CLS_PIX, 1, False);
-		  else
+		    if (shm_present)
+		      XShmPutImage(ProDisplay, ProWindow, ProGC, pro_image, x, y,
+		                   x, dest_y, PRO_VID_CLS_PIX, 1, False);
+		    else
 #endif
-		    XPutImage(ProDisplay, ProWindow, ProGC, pro_image, x, y,
-		              x, y*pro_screen_window_scale, PRO_VID_CLS_PIX, 1);
+		      XPutImage(ProDisplay, ProWindow, ProGC, pro_image, x, y,
+		                x, dest_y, PRO_VID_CLS_PIX, 1);
+		  }
 	        }
 
 	        /* Mark cache entry valid */
@@ -2039,8 +2199,16 @@ unsigned char	*image_data;
 
 	/* Check if title needs to be updated */
 
-	if (title_needs_update)
 	{
+	  static int last_mode = -2;
+	  int mode = MC_ACTIVE ? pro_mc7004_rus : -1;
+	  if (mode != last_mode) title_needs_update = 1;
+	  last_mode = mode;
+	}
+	if (title_needs_update && current_title)
+	{
+	  char *label = pro_mc7004_title(current_title);
+	  if (!label) return;
 	  title_needs_update = 0;
 #ifdef DGA
 /* XXX
@@ -2048,7 +2216,11 @@ unsigned char	*image_data;
 	    printf("%s\r\n", current_title);
 */
 #endif
-	  XStoreName(ProDisplay, ProWindow, current_title);
+	  XStoreName(ProDisplay, ProWindow, label);
+	  XChangeProperty(ProDisplay, ProWindow, XInternAtom(ProDisplay, "_NET_WM_NAME", False),
+	                  XInternAtom(ProDisplay, "UTF8_STRING", False), 8, PropModeReplace,
+	                  (unsigned char *)label, strlen(label));
+	  free(label);
 	  XFlush(ProDisplay);
 	}
 
@@ -2183,6 +2355,167 @@ pro_gfx_driver_t	pro_x11_driver = {
 	pro_x11_mapchange,
 	pro_x11_colormap_write
 };
+
+/* Optional P6 keymap. Let Xlib handle the image stride and byte order. */
+static unsigned long channel(unsigned int value, unsigned long mask)
+{
+    unsigned long unit;
+    if (!mask) return 0;
+    unit = mask & -mask;
+    return ((value * (mask / unit) + 127) / 255) * unit;
+}
+
+static XImage *load_keymap(FILE *fp)
+{
+    XImage *im;
+    int x, y, w, h, maxval, sep;
+    unsigned char rgb[3];
+    if (fscanf(fp, "P6 %5d %5d %5d", &w, &h, &maxval) != 3 ||
+        w < 1 || h < 1 || w > 4096 || h > 4096 || maxval != 255)
+        return NULL;
+    sep = fgetc(fp);
+    if (sep == EOF || !isspace((unsigned char)sep)) return NULL;
+    if (sep == '\r') {
+        sep = fgetc(fp);
+        if (sep != '\n' && sep != EOF) ungetc(sep, fp);
+    }
+    im = XCreateImage(ProDisplay, DefaultVisual(ProDisplay, ProScreen), ProDepth,
+                      ZPixmap, 0, NULL, w, h, 32, 0);
+    if (!im) return NULL;
+    im->data = calloc(h, im->bytes_per_line);
+    if (!im->data) { XDestroyImage(im); return NULL; }
+    for (y = 0; y < h; ++y)
+        for (x = 0; x < w; ++x) {
+            unsigned long pixel;
+            if (fread(rgb, 1, 3, fp) != 3) { XDestroyImage(im); return NULL; }
+            if (im->red_mask || im->green_mask || im->blue_mask)
+                pixel = channel(rgb[0], im->red_mask) | channel(rgb[1], im->green_mask) |
+                        channel(rgb[2], im->blue_mask);
+            else
+                pixel = (rgb[0]+rgb[1]+rgb[2] >= 384) ? ProWhitePixel : ProBlackPixel;
+            XPutPixel(im, x, y, pixel);
+        }
+    return im;
+}
+
+static void close_keymap(void)
+{
+    if (map_window) XDestroyWindow(ProDisplay, map_window);
+    if (map_image) XDestroyImage(map_image);
+    map_window = None;
+    map_image = NULL;
+    mc_scroll_down = 0;
+}
+
+static int keymap_y(int top, int height, int image_height, int screen_height)
+{
+    int below = top + height + 8;
+    int above = top - image_height - 36;
+    if (below + image_height <= screen_height) return below;
+    if (above >= 0) return above;
+    return screen_height > image_height ? screen_height - image_height : 0;
+}
+
+static void draw_keymap(void)
+{
+    GC gc = DefaultGC(ProDisplay, ProScreen);
+    if (map_image)
+        XPutImage(ProDisplay, map_window, gc, map_image, 0, 0, 0, 0,
+                  map_image->width, map_image->height);
+    else {
+        static const char *lines[] = {
+            "MC 7004    PC105    LAT: QWERTY    RUS: JCUKEN",
+            "Right Ctrl: RUS/LAT     Insert: Help     Scroll Lock: close",
+            "LAT:  , . / ?    Shift + ' = double quote",
+            "RUS:  / = period    Shift + / = comma    Shift + 2 = double quote"
+        };
+        int i;
+        for (i = 0; i < 4; ++i)
+            XDrawString(ProDisplay, map_window, gc, 10, 20 + i*18, lines[i], strlen(lines[i]));
+    }
+}
+
+static XImage *read_keymap_path(const char *path)
+{
+    FILE *fp = fopen(path, "rb");
+    XImage *im;
+    if (!fp) return NULL;
+    im = load_keymap(fp);
+    fclose(fp);
+    if (!im) fprintf(stderr, "Xhomer: cannot decode P6 image %s\n", path);
+    return im;
+}
+
+static XImage *find_keymap(void)
+{
+    static const char *names[] = {"doc/mc7004-keymap.ppm", "mc7004-keymap.ppm"};
+    XImage *im;
+    int i;
+#ifdef __linux__
+    char path[4096], *name;
+    ssize_t n = readlink("/proc/self/exe", path, sizeof(path));
+    if (n > 0 && n < (ssize_t)sizeof(path)) {
+        path[n] = 0;
+        name = strrchr(path, '/');
+        if (name) {
+            ++name;
+            for (i = 0; i < 2; ++i) {
+                if ((size_t)(name - path) + strlen(names[i]) >= sizeof(path)) continue;
+                strcpy(name, names[i]);
+                im = read_keymap_path(path);
+                if (im) return im;
+            }
+        }
+    }
+#endif
+    for (i = 0; i < 2; ++i) {
+        im = read_keymap_path(names[i]);
+        if (im) return im;
+    }
+    fprintf(stderr, "Xhomer: install doc/mc7004-keymap.ppm beside the executable or in the working directory\n");
+    return NULL;
+}
+
+static void toggle_keymap(void)
+{
+    int x, y, w, h;
+    Window child;
+    XWindowAttributes main_attr;
+    XSizeHints position;
+    XWMHints hints;
+    if (map_window) { close_keymap(); return; }
+    map_image = find_keymap();
+    w = map_image ? map_image->width : 510;
+    h = map_image ? map_image->height : 88;
+    if (!XGetWindowAttributes(ProDisplay, ProWindow, &main_attr) ||
+        !XTranslateCoordinates(ProDisplay, ProWindow, RootWindow(ProDisplay, ProScreen),
+                               0, 0, &x, &y, &child)) {
+        close_keymap();
+        return;
+    }
+    /* Prefer the space below the emulator. Never jump to y=0 over it
+       when neither side has enough room. */
+    y = keymap_y(y, main_attr.height, h, DisplayHeight(ProDisplay, ProScreen));
+    map_window = XCreateSimpleWindow(ProDisplay, RootWindow(ProDisplay, ProScreen),
+                        x, y, w, h, 1, BlackPixel(ProDisplay, ProScreen), WhitePixel(ProDisplay, ProScreen));
+    memset(&hints, 0, sizeof(hints));
+    hints.flags = InputHint;
+    hints.input = False;
+    XSetWMHints(ProDisplay, map_window, &hints);
+    memset(&position, 0, sizeof(position));
+    position.flags = USPosition | PWinGravity;
+    position.win_gravity = NorthWestGravity;
+    position.x = x;
+    position.y = y;
+    XSetWMNormalHints(ProDisplay, map_window, &position);
+    map_delete = XInternAtom(ProDisplay, "WM_DELETE_WINDOW", False);
+    XSetWMProtocols(ProDisplay, map_window, &map_delete, 1);
+    XSelectInput(ProDisplay, map_window, ExposureMask);
+    XStoreName(ProDisplay, map_window, "MC 7004 Keymap");
+    XMapWindow(ProDisplay, map_window);
+    XMoveWindow(ProDisplay, map_window, x, y);
+    XFlush(ProDisplay);
+}
 
 #endif /* HAS_X11 */
 

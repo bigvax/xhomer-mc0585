@@ -26,7 +26,7 @@
 
 #ifdef PRO
 #include "simh/pdp11_defs.h"
-#include "pro_lk201.h"
+#include "pro_mc7004.h"
 
 #define	PRO_LK201_FIFO_DEPTH	1024
 
@@ -53,7 +53,8 @@ LOCAL int	pro_lk201_fifo[PRO_LK201_FIFO_DEPTH];
 
 LOCAL void pro_lk201_fifo_put (int key)
 {
-	/* XXX First check if FIFO is full */
+	if ((pro_lk201_fifo_h + 1) % PRO_LK201_FIFO_DEPTH == pro_lk201_fifo_t)
+	  return;
 
 	pro_lk201_fifo[pro_lk201_fifo_h] = key;
 	pro_lk201_fifo_h++;
@@ -84,6 +85,15 @@ LOCAL int pro_lk201_fifo_get ()
 }
 
 
+/* Synthetic PF/function keys start with ALLUPS. Restore a simultaneous
+   Shift as well as Ctrl on MC 7004. */
+LOCAL void restore_ctrl(void)
+{
+	pro_lk201_fifo_put(PRO_LK201_CTRL);
+	if (MC_ACTIVE && pro_lk201_shift)
+	  pro_lk201_fifo_put(PRO_LK201_SHIFT);
+}
+
 /* Get character from keyboard */
 
 int pro_lk201_get (int dev)
@@ -109,9 +119,9 @@ int	key;
 	        pro_lk201_shift = 0;
 	        pro_lk201_ctrl = 0;
 	      }
-	      else if ((key == PRO_LK201_PERIOD) && (pro_lk201_shift == 1))
+	      else if (!MC_ACTIVE && (key == PRO_LK201_PERIOD) && (pro_lk201_shift == 1))
 	        key = PRO_LK201_LT;
-	      else if ((key == PRO_LK201_COMMA) && (pro_lk201_shift == 1))
+	      else if (!MC_ACTIVE && (key == PRO_LK201_COMMA) && (pro_lk201_shift == 1))
 	      {
 	        key = PRO_LK201_ALLUPS;
 	        pro_lk201_fifo_put(PRO_LK201_LT);
@@ -121,49 +131,49 @@ int	key;
 	      {
 	        key = PRO_LK201_ALLUPS;
 	        pro_lk201_fifo_put(PRO_LK201_PF1);
-	        pro_lk201_fifo_put(PRO_LK201_CTRL);
+	        restore_ctrl();
 	      }
 	      else if ((key == PRO_LK201_SETUP) && (pro_lk201_ctrl == 1))
 	      {
 	        key = PRO_LK201_ALLUPS;
 	        pro_lk201_fifo_put(PRO_LK201_PF2);
-	        pro_lk201_fifo_put(PRO_LK201_CTRL);
+	        restore_ctrl();
 	      }
 	      else if ((key == PRO_LK201_FFOUR) && (pro_lk201_ctrl == 1))
 	      {
 	        key = PRO_LK201_ALLUPS;
 	        pro_lk201_fifo_put(PRO_LK201_PF3);
-	        pro_lk201_fifo_put(PRO_LK201_CTRL);
+	        restore_ctrl();
 	      }
 	      else if ((key == PRO_LK201_BREAK) && (pro_lk201_ctrl == 1))
 	      {
 	        key = PRO_LK201_ALLUPS;
 	        pro_lk201_fifo_put(PRO_LK201_PF4);
-	        pro_lk201_fifo_put(PRO_LK201_CTRL);
+	        restore_ctrl();
 	      }
 	      else if ((key == PRO_LK201_INT) && (pro_lk201_ctrl == 1))
 	      {
 	        key = PRO_LK201_ALLUPS;
 	        pro_lk201_fifo_put(PRO_LK201_F17);
-	        pro_lk201_fifo_put(PRO_LK201_CTRL);
+	        restore_ctrl();
 	      }
 	      else if ((key == PRO_LK201_RESUME) && (pro_lk201_ctrl == 1))
 	      {
 	        key = PRO_LK201_ALLUPS;
 	        pro_lk201_fifo_put(PRO_LK201_F18);
-	        pro_lk201_fifo_put(PRO_LK201_CTRL);
+	        restore_ctrl();
 	      }
 	      else if ((key == PRO_LK201_CANCEL) && (pro_lk201_ctrl == 1))
 	      {
 	        key = PRO_LK201_ALLUPS;
 	        pro_lk201_fifo_put(PRO_LK201_F19);
-	        pro_lk201_fifo_put(PRO_LK201_CTRL);
+	        restore_ctrl();
 	      }
 	      else if ((key == PRO_LK201_MAIN) && (pro_lk201_ctrl == 1))
 	      {
 	        key = PRO_LK201_ALLUPS;
 	        pro_lk201_fifo_put(PRO_LK201_F20);
-	        pro_lk201_fifo_put(PRO_LK201_CTRL);
+	        restore_ctrl();
 	      }
     
 	    }
@@ -233,14 +243,14 @@ int pro_lk201_put (int dev, int key)
 	      /* Send firmware and hardware IDs */
 
 	      pro_lk201_fifo_put(PRO_LK201_IDF);
-	      pro_lk201_fifo_put(PRO_LK201_IDH);
+	      pro_lk201_fifo_put(dev == PRO_SER_KB && MC_ACTIVE ? 0x02 : PRO_LK201_IDH);
 	      break;
 
 	    case PRO_LK201_PWRUP:
 	      /* Send firmware and hardware IDs, error codes */
 
 	      pro_lk201_fifo_put(PRO_LK201_IDF);
-	      pro_lk201_fifo_put(PRO_LK201_IDH);
+	      pro_lk201_fifo_put(dev == PRO_SER_KB && MC_ACTIVE ? 0x02 : PRO_LK201_IDH);
 	      pro_lk201_fifo_put(PRO_LK201_NOERR);
 	      pro_lk201_fifo_put(PRO_LK201_NOERR);
 	      break;

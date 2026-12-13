@@ -68,7 +68,7 @@ PRO_VERSION = `cat VERSION`
 # C-Compiler configuration
 
 # All the rest of the flags in this section assume gcc
-CC=gcc -Wall
+CC=gcc -std=gnu89 -fcommon -Wall
 # -Wchar-subscripts -W -Wshadow -Wconversion
 # -Wtraditional -Wstrict-prototypes
 
@@ -129,7 +129,7 @@ ifeq ($(USE_CURSES),Y)
 #Mac#  CCLIBS = -lcurses
 #Linux#  CCLIBS = -lcurses -ltermcap
 #Cygwin#  CCLIBS = -lcurses
-  CCLIBS = -lcurses -ltermcap
+  CCLIBS = -lncursesw -ltinfo
 endif
 ifeq ($(USE_SDL),Y)
 #Mac#  CCINCS += -I/opt/local/include/SDL
@@ -197,6 +197,11 @@ OBJECTS = $(SOURCES:%.c=%.o)
 
 all: xhomer
 
+src/pro_menu.o src/term/term_curses.o: src/pro_menu_ru.h
+src/term/term_x11.o src/term/term_sdl.o: src/pro_font.h src/pro_font_ru.h src/pro_menu_ru.h
+
+src/pro_mc7004.o src/pro_init.o src/pro_lk201.o src/pro_menu.o src/term/term_x11.o src/term/term_sdl.o: src/pro_mc7004.h src/pro_lk201.h src/pro_defs.h
+
 xhomer: $(OBJECTS)
 	$(CC) $^ $(CCLIBS) $(CCLINK) -o $@
 
@@ -214,7 +219,7 @@ archive:
 	./make_archive
 
 clean:
-	-@rm -f *.o *~ xhomer xhomer.static texthomer texthomer.static sdlhomer sdlhomer.static convert_roms
+	-@rm -f $(OBJECTS) *.o *~ xhomer xhomer.static texthomer texthomer.static sdlhomer sdlhomer.static convert_roms
 
 dep depend:
 	@egrep -e "# Dependencies" Makefile > /dev/null || \

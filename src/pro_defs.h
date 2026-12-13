@@ -612,6 +612,9 @@ GLOBAL void pro_lk201_ctrl_put(int dev, struct serctrl *sctrl);
 GLOBAL void pro_lk201_reset(int dev, int portnum);
 GLOBAL void pro_lk201_exit(int dev);
 
+/* pro_mc7004.c */
+GLOBAL struct sercall pro_mc7004;
+
 /* pro_la50.c */
 
 GLOBAL int pro_la50_dpi;
@@ -753,6 +756,7 @@ GLOBAL int pro_window_x;
 GLOBAL int pro_window_y;
 GLOBAL int pro_screen_full;
 GLOBAL int pro_screen_window_scale;
+GLOBAL int pro_screen_scanlines;
 GLOBAL int pro_screen_full_scale;
 GLOBAL int pro_screen_gamma;
 GLOBAL int pro_screen_pcm;

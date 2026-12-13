@@ -25,6 +25,8 @@
 
 #include "term_gfx.h"
 
+int pro_screen_scanlines = 0;
+
 
 /* Default variables */
 int	pro_window_x = 0;				/* window x position */

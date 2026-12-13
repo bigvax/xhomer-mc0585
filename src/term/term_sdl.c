@@ -33,9 +33,10 @@
 #include <math.h>
 
 #include "../pro_defs.h"
-#include "../pro_lk201.h"
+#include "../pro_mc7004.h"
 
 #include "../pro_font.h"
+#include "../pro_font_ru.h"
 
 #include "term_gfx.h"
 
@@ -93,15 +94,11 @@ LOCAL void pro_sdl_overlay_print_char(int x, int y, int xnor, int font, char ch)
 {
 int	sx, sy, sx0, sy0; /* screen coordinates */
 int	vindex;
-int	charint;
+unsigned glyph_row;
 
 int sdl_pix, sdl_opix;
 int sdl_bpp = pro_sdl_overlay_data->format->BytesPerPixel;
 
-
-	charint = ((int)ch) - PRO_FONT_FIRSTCHAR;
-	if ((charint < 0) || (charint>(PRO_FONT_NUMCHARS-1)))
-	  charint = 32 - PRO_FONT_FIRSTCHAR;
 
 	sx0 = x * 12;
 	sy0 = y * 10;
@@ -111,13 +108,14 @@ int sdl_bpp = pro_sdl_overlay_data->format->BytesPerPixel;
 	for(y=0; y<10; y++)
 	{
 	  sy = sy0 + y;
+	  glyph_row = menu_font_row(font, (unsigned char)ch, y);
 
 	  for(x=0; x<12; x++)
 	  {
 	    sx = sx0 + x;
 
 	    /* Set color */
-	    if (((pro_overlay_font[font][charint][y] >> (11-x)) & 01) == 0) {
+	    if (((glyph_row >> (11-x)) & 01) == 0) {
 	      sdl_pix = sdl_blackpixel;
 	    } else {
 	      sdl_pix = sdl_whitepixel;
@@ -502,9 +500,9 @@ unsigned char *keys = SDL_GetKeyState(NULL);
 	  if (oldkey != curkey)
 	  {
 	    if (curkey == 0)
-	      key = pro_keyboard_lookup_up(key);
+	      key = pro_keyboard_lookup_up(i);
 	    else
-	      key = pro_keyboard_lookup_down(key);
+	      key = pro_keyboard_lookup_down(i);
 
 	    if ((key == PRO_LK201_SHIFT) || (key == PRO_LK201_CTRL)
 	        || (key == PRO_LK201_ALLUPS))
@@ -567,7 +565,7 @@ char	window_pos_env[256];
 #endif
 */
 	  // Make emulator state consistent with keyboard state
-	  pro_sdl_screen_update_keys();
+	  if (!MC_ACTIVE) pro_sdl_screen_update_keys();
 
 	  // Initialize the overlay frame buffer
 	  pro_sdl_overlay_init(0, 0, 0, 0);
@@ -690,16 +688,22 @@ int		key;
 				sdl_expose = 1;
 				break;
 			case SDL_KEYDOWN:
-				key = sdl_event.key.keysym.sym;
-				key = pro_keyboard_lookup_down(key);
-				if (key != PRO_NOCHAR)
-					pro_keyboard_fifo_put(key);
-				break;
 			case SDL_KEYUP:
 				key = sdl_event.key.keysym.sym;
-				key = pro_keyboard_lookup_up(key);
-				if (key != PRO_NOCHAR)
-					pro_keyboard_fifo_put(key);
+				if (MC_ACTIVE) {
+					switch (key) {
+					case SDLK_LSHIFT: key = MC_SHIFT_L; break;
+					case SDLK_RSHIFT: key = MC_SHIFT_R; break;
+					case SDLK_RCTRL: key = MC_RCTRL; break;
+					case SDLK_INSERT: key = PRO_LK201_HELP; break;
+					default: key = pro_keyboard_lookup_down(key); break;
+					}
+					pro_mc7004_event(key, sdl_event.type == SDL_KEYDOWN, pro_keyboard_fifo_put);
+				} else {
+					key = sdl_event.type == SDL_KEYDOWN ?
+					      pro_keyboard_lookup_down(key) : pro_keyboard_lookup_up(key);
+					if (key != PRO_NOCHAR) pro_keyboard_fifo_put(key);
+				}
 				break;
 			case SDL_MOUSEMOTION:
 		        pro_mouse_x = sdl_event.motion.x;
@@ -732,9 +736,15 @@ int		key;
 				}
 				break;
 			case SDL_ACTIVEEVENT:
+				if (MC_ACTIVE && (sdl_event.active.state & SDL_APPINPUTFOCUS)) {
+					SDLMod mods = sdl_event.active.gain ? SDL_GetModState() : KMOD_NONE;
+					pro_mc7004_focus(mods & KMOD_LSHIFT, mods & KMOD_RSHIFT,
+					                 mods & KMOD_LCTRL, pro_keyboard_fifo_put);
+				}
+				if (!(sdl_event.active.state & SDL_APPMOUSEFOCUS)) break;
 				if (sdl_event.active.gain) {
 			        pro_mouse_in = 1;
-			        pro_sdl_screen_update_keys();
+			        if (!MC_ACTIVE) pro_sdl_screen_update_keys();
 				} else {
 			        pro_sdl_screen_save_keys();
 			        pro_mouse_in = 0;
@@ -955,10 +965,19 @@ int flip_needed = 0;
 
 	/* Check if title needs to be updated */
 
-	if (title_needs_update)
 	{
+	  static int last_mode = -2;
+	  int mode = MC_ACTIVE ? pro_mc7004_rus : -1;
+	  if (mode != last_mode) title_needs_update = 1;
+	  last_mode = mode;
+	}
+	if (title_needs_update && current_title)
+	{
+	  char *label = pro_mc7004_title(current_title);
+	  if (!label) return;
 	  title_needs_update = 0;
-	  SDL_WM_SetCaption(current_title, current_title);
+	  SDL_WM_SetCaption(label, label);
+	  free(label);
 	}
 }
 
