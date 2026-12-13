@@ -26,7 +26,7 @@
 #include <string.h>
 
 /* Instructions per millisecond. Zero preserves the original unlimited mode. */
-static const int limits[] = {500, 1000, 2000, 4000, 8000, 16000, 32000, 0};
+static const int limits[] = {100, 200, 300, 400, 500, 1000, 2000, 4000, 8000, 16000, 32000, 0};
 #define SPEED_MAX ((int)(sizeof limits / sizeof limits[0]) - 1)
 static int speed_index = SPEED_MAX;
 int pro_speed_kips;
@@ -41,8 +41,12 @@ static void select_speed(int index)
 
 int pro_speed_set(const char *value)
 {
-    static const char *const names[] = {"0.5", "1", "2", "4", "8", "16", "32", "max"};
+    static const char *const names[] = {"0.1", "0.2", "0.3", "0.4", "0.5", "1", "2", "4", "8", "16", "32", "max"};
     int i;
+    if (value[0] == '.' && value[1] >= '1' && value[1] <= '5' && !value[2]) {
+        select_speed(value[1] - '1');
+        return 1;
+    }
     for (i = 0; i <= SPEED_MAX; ++i)
         if (!strcmp(value, names[i])) {
             select_speed(i);
@@ -62,6 +66,10 @@ void pro_speed_step(int direction)
    host pause or a visit to the emulator menu with a burst of execution. */
 void pro_speed_wait(void)
 {
+#ifdef HAS_WIN32
+    extern void win_pace(long long *next, int kips);
+    win_pace(&deadline, pro_speed_kips);
+#else
     struct timespec ts;
     long long now;
     if (!pro_speed_kips || clock_gettime(CLOCK_MONOTONIC, &ts))
@@ -77,6 +85,7 @@ void pro_speed_wait(void)
     ts.tv_nsec = deadline % 1000000000LL;
     while (clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, &ts, NULL) == EINTR)
         continue;
+#endif
 }
 
 unsigned char PRO_EQ[PRO_EQ_SIZE];

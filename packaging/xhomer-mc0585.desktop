@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Xhomer MC 0585
+Name[ru]=Xhomer — Электроника МС 0585
+Comment[ru]=Эмулятор с ПРОС 2.03 и клавиатурой МС 7004
+Exec=xhomer-mc0585
+Icon=computer
+Terminal=true
+Categories=System;Emulator;

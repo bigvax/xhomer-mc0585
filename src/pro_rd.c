@@ -439,7 +439,7 @@ char		*fname;
 	/* Open disk image file */
 
         if (pro_rd_fptr) fclose(pro_rd_fptr);
-	pro_rd_fptr = fopen(fname, "r+");
+	pro_rd_fptr = fopen(fname, "r+b");
 
 	gfound = 0;
 

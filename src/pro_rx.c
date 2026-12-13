@@ -137,10 +137,10 @@ char		*fname;
 	  /* Check if writeable, and open new image file */
 
 	  if ((statbuf.st_mode & S_IWUSR) != 0)
-	    pro_rx_fptr[disknum] = fopen(fname, "r+");
+	    pro_rx_fptr[disknum] = fopen(fname, "r+b");
 	  else
 	  {
-	    pro_rx_fptr[disknum] = fopen(fname, "r");
+	    pro_rx_fptr[disknum] = fopen(fname, "rb");
 	    pro_rx_wprot[disknum] = 1;
 	  }
 

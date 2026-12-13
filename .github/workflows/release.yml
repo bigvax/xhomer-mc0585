@@ -1,0 +1,84 @@
+name: Release Xhomer
+on:
+  push:
+    branches: [sdlhomer]
+    paths: [VERSION, .github/workflows/release.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: xhomer-release
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libx11-dev zip
+          sh tests/mc7004.sh
+          sh tests/win32-smoke.sh
+          curl -fL --retry 3 https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/llvm-mingw-20261202-ucrt-ubuntu-22.04-x86_64.tar.xz -o llvm.tar.xz
+          echo "a6e2251b0e80035795726afe6b8f5be7c095826ff28434188ce18c4b82f0802b  llvm.tar.xz" | sha256sum -c
+          mkdir llvm
+          tar -xJf llvm.tar.xz -C llvm --strip-components=1
+          PATH="$PWD/llvm/bin:$PATH" sh build-win.sh --package
+          sh packaging/linux.sh
+          mv *.zip dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: dist/*
+  installer:
+    needs: build
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: dist
+      - shell: pwsh
+        run: |
+          $v = (Get-Content VERSION -Raw).Trim()
+          Expand-Archive "dist/xhomer-mc0585-$v-windows-x64.zip" dist
+          Invoke-WebRequest https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe -OutFile inno.exe
+          if ((Get-FileHash inno.exe).Hash -ne '8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0') { throw 'Inno Setup checksum' }
+          $p = Start-Process .\inno.exe -Wait -PassThru -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER /DIR=C:\InnoBuild'
+          if ($p.ExitCode) { throw "Inno Setup $($p.ExitCode)" }
+          & C:\InnoBuild\ISCC.exe "/DAppVersion=$v" packaging\xhomer.iss
+          if ($LASTEXITCODE) { throw 'ISCC failed' }
+          $setup = "dist/xhomer-mc0585-$v-windows-x64-setup.exe"
+          $opts = '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=C:\TestXhomer'
+          foreach ($i in 1,2) {
+            $p = Start-Process $setup -ArgumentList $opts -Wait -PassThru
+            if ($p.ExitCode) { throw 'Setup failed' }
+            if ($i -eq 1) {
+              if (!(Test-Path C:\TestXhomer\xhomer.exe)) { throw 'Missing program' }
+              Set-Content C:\TestXhomer\DISKS\pros-2.03-games.rd 'test'
+            }
+          }
+          if ((Get-Content C:\TestXhomer\DISKS\pros-2.03-games.rd -Raw).Trim() -ne 'test') { throw 'Disk overwritten' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: setup
+          path: dist/*-setup.exe
+  publish:
+    needs: installer
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: dist
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(cat VERSION)
+          cd dist
+          test "$(ls -1 | wc -l)" = 4
+          sha256sum *.zip *.exe *.deb *.tar.gz > SHA256SUMS
+          gh release create "v$v" --target "$GITHUB_SHA" --title "Xhomer МС 0585 $v" --notes-file ../packaging/release.md --latest ./*

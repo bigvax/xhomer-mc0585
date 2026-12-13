@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+umask 077
+here=$(dirname "$(readlink -f "$0")")
+if [ -x "$here/lib/xhomer" ]; then
+    app=$here/lib
+else
+    app=$here/../lib/xhomer-mc0585
+fi
+home=${XDG_DATA_HOME:-$HOME/.local/share}/xhomer-mc0585
+mkdir -p "$home/DISKS" "$home/PRODISKS" "$home/roms" "$home/doc"
+exec 9>"$home/session.lock"
+flock -n 9 || { echo "Диск Xhomer уже используется." >&2; exit 1; }
+cd "$home"
+for file in xhomer.cfg bat.ram mem.rom roms/mc0585.rom doc/mc7004-keymap.ppm DISKS/pros-2.03-games.rd; do
+    if [ ! -e "$file" ]; then
+        tmp=$(mktemp "$file.XXXXXX")
+        cp "$app/$file" "$tmp"
+        mv -n "$tmp" "$file"
+        rm -f "$tmp"
+    fi
+done
+exec "$app/xhomer" "$@"

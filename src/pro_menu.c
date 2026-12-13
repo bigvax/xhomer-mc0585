@@ -404,7 +404,13 @@ char		*dir = NULL;
 	    if (ep != NULL)
 	    {
 	      pro_menu_concat(fname, "", ep->d_name, MENU_MAXFILELEN);
+#ifdef HAS_WIN32
+              char path[1024];
+              if (snprintf(path, sizeof path, "%s/%s", dir, ep->d_name) >= sizeof path ||
+                  stat(path, &statbuf)) continue;
+#else
 	      if (fstatat(dirfd(dp), ep->d_name, &statbuf, 0) != 0) continue;
+#endif
 
 	      /* Check if link or regular file or directory */
 
@@ -414,12 +420,14 @@ char		*dir = NULL;
 	        item_ok[pro_menu_items] = 1;
 	        pro_menu_items++;
 	      }
+#ifdef S_IFLNK
 	      else if ((statbuf.st_mode&S_IFMT) == S_IFLNK)
 	      {
 	        pro_menu_concat(item[pro_menu_items], "2 ", fname, MENU_MAXFILELEN+2);
 	        item_ok[pro_menu_items] = 1;
 	        pro_menu_items++;
 	      }
+#endif
 	      else if ((statbuf.st_mode&S_IFMT) == S_IFREG)
 	      {
 	        pro_menu_concat(item[pro_menu_items], "3 ", fname, MENU_MAXFILELEN+2);
@@ -488,6 +496,9 @@ int	i;
 	for(i=0; i<MENU_SERIAL_NUM; i++)
 	  item_ok[i] = 1;
 
+#ifdef HAS_WIN32
+    for (i = 0; i < 4; i++) item_ok[i] = 0;
+#endif
 	pro_menu_serial_pos = pro_menu_print_serial(item[0], "", *porttype, port);
 	if (pro_menu_serial_pos>(MENU_AH-1))
 	  pro_menu_serial_start = pro_menu_serial_pos - MENU_AH + 1;
@@ -622,7 +633,7 @@ static void menu_mc7004_change(int key)
 
 
 /* Keep the selection in place when a keypad shortcut changes the limit. */
-int pro_menu_transparency = 75;
+int pro_menu_transparency = 25;
 
 static void speed_label(void)
 {

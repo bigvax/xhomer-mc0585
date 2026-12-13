@@ -178,7 +178,13 @@ int main(int argc, char **argv)
     assert(speed_key(XK_KP_Divide, 106, 0));
     pro_speed_step(-1);
     pro_speed_step(-1);
-    assert(!pro_speed_set("1x") && pro_speed_kips == 500);
+    assert(!pro_speed_set("1x") && pro_speed_kips == 400);
+    assert(pro_speed_set(".1") && pro_speed_kips == 100);
+    assert(!pro_speed_set(".0") && !pro_speed_set(".11"));
+    assert(speed_key(XK_KP_Subtract, 82, 1) && pro_speed_kips == 100);
+    assert(speed_key(XK_KP_Subtract, 82, 0));
+    assert(speed_key(XK_KP_Add, 86, 1) && pro_speed_kips == 200);
+    assert(speed_key(XK_KP_Add, 86, 0));
     assert(speed_key(XK_KP_Multiply, 63, 1) && !pro_speed_kips);
     assert(speed_key(XK_KP_Multiply, 63, 0));
     unsetenv("MC7004_HARD");

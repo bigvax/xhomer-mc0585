@@ -223,10 +223,18 @@ int		custom_rom = 0;
 
 	printf("\n");
 	printf("XHOMER: Digital Pro/350 emulator (version %s)\n", PRO_VERSION);
+#ifdef HAS_WIN32
+    printf("Меню управления Xhomer открывается по F12.\n");
+#else
 	printf("Меню управления Xhomer открывается по Ctrl+Esc.\n");
+#endif
 	printf("\n");
 
+#ifdef HAS_WIN32
+    pro_gfx_current_driver = &pro_win32_driver;
+#else
 	seteuid(getuid());
+#endif
 
 	pro_csr = PRO_CSR_INIT;
 
@@ -240,7 +248,7 @@ int		custom_rom = 0;
 #ifndef BUILTIN_ROMS
 	/* Load ID ROM */
 
-	fptr = fopen("id.rom","r");
+	fptr = fopen("id.rom","rb");
 
 	if (fptr == NULL)
 	{
@@ -261,7 +269,7 @@ int		custom_rom = 0;
 
 	/* Initialize battery-backed RAM */
 
-	fptr = fopen("bat.ram","r");
+	fptr = fopen("bat.ram","rb");
 
 	if (fptr == NULL)
 	{
@@ -284,7 +292,7 @@ int		custom_rom = 0;
 #if PRO_MEM_PRESENT
 	/* Initialize memory expansion board ROM */
 
-	fptr = fopen("mem.rom","r");
+	fptr = fopen("mem.rom","rb");
 
 	if (fptr == NULL)
 	{
@@ -353,6 +361,11 @@ int		custom_rom = 0;
 
 	file_found = 0;
 
+#ifdef HAS_WIN32
+    strcpy(filename, "xhomer.cfg");
+    fptr = fopen(filename, "r");
+    file_found = fptr != NULL;
+#else
 	/* First try home directory */
 
 	/* If $HOME is not defined, then look for /.xhomerrc */
@@ -381,6 +394,7 @@ int		custom_rom = 0;
 	    printf("%s not found\n", filename);
 	}
 
+#endif
 	if (!file_found)
 	{
 	  printf("Unable to open ~/.xhomerrc or xhomer.cfg - using built-in defaults\n");
@@ -718,6 +732,11 @@ int		custom_rom = 0;
 
 		else if (scmp(stra, "gfx_driver", -1, 1, 1, numpar) > -1)
 		{
+#ifdef HAS_WIN32
+            if (scmp(strv[0], "win32", -1, 1, 1, 1) > -1)
+                pro_gfx_current_driver = &pro_win32_driver;
+            else
+#endif
 #ifdef HAS_CURSES
 			  if (scmp(strv[0], "curses", -1, 1, 1, 1) > -1)
 				  pro_gfx_current_driver = &pro_curses_driver;
@@ -844,7 +863,7 @@ int		i;
 
 	/* Write battery-backed RAM data back to file */
 
-	fptr = fopen("bat.ram","w");
+	fptr = fopen("bat.ram","wb");
 
 	if (fptr == NULL)
 	{

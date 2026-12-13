@@ -13,3 +13,7 @@ sdlhomer
 /DISKS/
 *.rd
 !/images/pros-2.03-games.rd
+
+/xhomer.exe
+/dist/
+/xhomer-mc0585-*.zip

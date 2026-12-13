@@ -218,6 +218,9 @@ else
 	sprintf(cbuf, "g 160000");
 	cptr = get_glyph (cbuf, gbuf, 0);	/* get command glyph */
 	run_cmd(RU_GO, cptr);
+#ifdef HAS_WIN32
+    pro_exit();
+#endif
 }
 #endif
 
@@ -398,7 +401,7 @@ for (uptr = sim_clock_queue; uptr != NULL; uptr = uptr -> next) {
 	if (uptr == &step_unit) printf ("  Step timer");
 	else if ((dptr = find_dev_from_unit (uptr)) != NULL) {
 		printf ("  %s", dptr -> name);
-		if (dptr -> numunits > 1) printf (" unit %ld",
+		if (dptr -> numunits > 1) printf (" unit %td",
 			uptr - dptr -> units);  }
 	else printf ("  Unknown");
 	printf (" at %d\n", accum + uptr -> time);

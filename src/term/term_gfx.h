@@ -57,6 +57,9 @@ typedef struct pro_gfx_driver pro_gfx_driver_t;
 
 pro_gfx_driver_t *pro_gfx_current_driver;
 
+#ifdef HAS_WIN32
+GLOBAL pro_gfx_driver_t pro_win32_driver;
+#endif
 #ifdef HAS_CURSES
 GLOBAL pro_gfx_driver_t pro_curses_driver;
 #endif
