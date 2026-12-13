@@ -512,7 +512,7 @@ struct sercall
 /* Video overlay */
 
 #define PRO_OVERLAY_MAXA	128		/* max alpha value */
-#define PRO_OVERLAY_A		80		/* alpha value for printing */
+#define PRO_MENU_ALPHA(maximum) (((100 - pro_menu_transparency) * (maximum) + 50) / 100)
 
 /* Serial I/O */
 
@@ -572,6 +572,11 @@ GLOBAL int pro_eq_ptr;
 GLOBAL unsigned char PRO_EQ[PRO_EQ_SIZE];
 GLOBAL void (*pro_event[PRO_EQ_NUM_EVENTS+1])(void);
 GLOBAL void pro_eq_reset(void);
+GLOBAL int pro_speed_kips;
+GLOBAL int pro_speed_set(const char *value);
+GLOBAL void pro_speed_step(int direction);
+GLOBAL void pro_speed_wait(void);
+#define PRO_SPEED_BATCH 2048
 
 /* pro_int.c */
 
@@ -700,6 +705,8 @@ GLOBAL void pro_vid_exit(void);
 
 GLOBAL int pro_menu(int key);
 GLOBAL void pro_menu_reset(void);
+GLOBAL void pro_menu_speed_changed(void);
+GLOBAL int pro_menu_transparency;
 
 /* pro_rd.c */
 

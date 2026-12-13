@@ -49,6 +49,21 @@ static void menu_test(void)
     int i;
     pro_ptr = pro_com = pro_la50device = &pro_null;
     pro_rd_file = "pros-2.03-games.rd";
+    pro_menu_transparency = 100;
+    pro_x11_overlay_init(1, 1, 0, 255);
+    assert(overlay_a == PRO_OVERLAY_MAXA);
+    pro_x11_overlay_close();
+    for (i = 0; i <= 100; i += 50) {
+        pro_menu_transparency = i;
+        pro_x11_overlay_init(4, 0, 0, 0xffffff);
+        assert(overlay_a == (100-i)*128/100);
+        pro_x11_overlay_clear();
+        pro_x11_overlay_print(0, 0, 0, 1, " A");
+        assert(pro_overlay_alpha[0] == overlay_a);
+        assert(pro_overlay_alpha[30] == 0);
+        pro_x11_overlay_close();
+    }
+    pro_menu_transparency = 0;
     pro_x11_overlay_init(1, 1, 0, 255);
     pro_mc7004_pc105 = pro_mc7004_lk_digits = pro_mc7004_extra = 1;
     down(XK_Control_L); tap(XK_Escape); up(XK_Control_L);
@@ -64,8 +79,16 @@ static void menu_test(void)
     tap(XK_Up); tap(XK_Up);
     /* Skip disabled RD, then open the item after the keyboard port. */
     for (i = 0; i < 7; ++i) tap(XK_Down);
+    tap(XK_Down); /* Speed */
+    tap(XK_Left); assert(pro_speed_kips == 32000);
+    tap(XK_Right); assert(!pro_speed_kips);
+    assert(speed_key(XK_KP_Divide, 106, 1) && pro_speed_kips == 1000);
+    assert(speed_key(XK_KP_Divide, 106, 0));
+    tap(XK_Left); assert(pro_speed_kips == 500);
+    tap(XK_Return); assert(!pro_speed_kips && pro_menu_is_open());
+    tap(XK_Left); tap(XK_Pause); assert(!pro_speed_kips);
     tap(XK_Down); tap(XK_Return); /* About */
-    tap(XK_Up); tap(XK_Return); tap(XK_Up);
+    tap(XK_Up); tap(XK_Return); tap(XK_Up); tap(XK_Up);
     tap(XK_Return);
     tap(XK_Left); assert(!pro_mc7004_pc105);
     tap(XK_Right); assert(pro_mc7004_pc105);
@@ -142,6 +165,22 @@ int main(int argc, char **argv)
                               220,226,216,195,221,206,222,204,242,205,227,199,240};
     static const char *rows[] = {"1234567890-=", "qwertyuiop[]", "asdfghjkl;'", "zxcvbnm,./"};
     assert(argc==2);
+    assert(!pro_speed_kips);
+    assert(!speed_key(XK_minus, 20, 1));
+    assert(!speed_key(XK_equal, 21, 1));
+    assert(!speed_key(XK_slash, 61, 1));
+    assert(speed_key(XK_KP_Subtract, 82, 1) && pro_speed_kips == 32000);
+    assert(speed_key(XK_KP_Subtract, 82, 1) && pro_speed_kips == 32000);
+    assert(speed_key(XK_KP_Subtract, 82, 0));
+    assert(speed_key(XK_KP_Add, 86, 1) && !pro_speed_kips);
+    assert(speed_key(XK_KP_Add, 86, 0));
+    assert(speed_key(XK_KP_Divide, 106, 1) && pro_speed_kips == 1000);
+    assert(speed_key(XK_KP_Divide, 106, 0));
+    pro_speed_step(-1);
+    pro_speed_step(-1);
+    assert(!pro_speed_set("1x") && pro_speed_kips == 500);
+    assert(speed_key(XK_KP_Multiply, 63, 1) && !pro_speed_kips);
+    assert(speed_key(XK_KP_Multiply, 63, 0));
     unsetenv("MC7004_HARD");
     test_rom(argv[1]);
     pro_gfx_current_driver = &pro_x11_driver;

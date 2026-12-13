@@ -67,7 +67,7 @@
 #define MENU_TOP_PTR	6
 #define MENU_TOP_KB	7
 #define MENU_TOP_MC7004	8
-#define MENU_TOP_SAVE	9
+#define MENU_TOP_SPEED	9
 #define MENU_TOP_REST	10
 #define MENU_TOP_RESET	11
 #define MENU_TOP_ABOUT	12
@@ -563,9 +563,9 @@ int	i;
 	strcpy(item[6], "выполнил Максим Живлюк");
 	strcpy(item[7], "");
 	strcpy(item[8], "http://xhomer.isani.org/");
-	strcpy(item[9], "Вопросы и предложения");
-	strcpy(item[10], "xhomer@isani.org");
-	strcpy(item[11], "");
+	strcpy(item[9], "https://github.com/bigvax/");
+	strcpy(item[10], "xhomer-mc0585");
+	strcpy(item[11], "xhomer@isani.org");
 	strcpy(item[12], "Назад");
 
 	pro_menu_print(pro_menu_start);
@@ -620,6 +620,25 @@ static void menu_mc7004_change(int key)
 }
 
 
+/* Keep the selection in place when a keypad shortcut changes the limit. */
+int pro_menu_transparency = 75;
+
+static void speed_label(void)
+{
+    if (pro_speed_kips)
+        sprintf(item[MENU_TOP_SPEED], "Скорость    : < %.1f MIPS >", pro_speed_kips / 1000.0);
+    else
+        strcpy(item[MENU_TOP_SPEED], "Скорость    : < MAX >");
+}
+
+void pro_menu_speed_changed(void)
+{
+    if (!pro_menu_on || pro_menu_active != MENU_TOP) return;
+    speed_label();
+    pro_menu_print(pro_menu_start);
+    pro_menu_bar(pro_menu_pos - pro_menu_start);
+}
+
 /* Initialize and print top-level menu */
 
 void pro_menu_top ()
@@ -635,7 +654,6 @@ int	i;
 
 	item_ok[MENU_TOP_RD0] = 0;
 	item_ok[MENU_TOP_MC7004] = MC_ACTIVE;
-	item_ok[MENU_TOP_SAVE] = 0;
 	item_ok[MENU_TOP_REST] = 0;
 	item_ok[MENU_TOP_RESET] = 0;
 
@@ -656,7 +674,7 @@ int	i;
 	pro_menu_print_serial(item[6], "Принтер     : ", pro_ptr, pro_ptr_port);
 	pro_menu_print_serial(item[7], "Клавиатура  : ", pro_kb_orig, pro_kb_port);
 	strcpy(item[MENU_TOP_MC7004], "Настройки МС 7004  >");
-	sprintf(item[MENU_TOP_SAVE], "Сохранить настройки");
+	speed_label();
 	sprintf(item[MENU_TOP_REST], "Сбросить настройки и систему");
 	sprintf(item[MENU_TOP_RESET], "Сброс системы");
 	sprintf(item[MENU_TOP_ABOUT], "О программе Xhomer");
@@ -706,6 +724,17 @@ int	retchar, schar, menu_pos_old;
           {
             pro_menu_on = 0;
             pro_overlay_disable();
+            retchar = PRO_NOCHAR;
+          }
+          else if (pro_menu_active == MENU_TOP && pro_menu_pos == MENU_TOP_SPEED &&
+                   (schar == PRO_LK201_LEFT || schar == PRO_LK201_RIGHT ||
+                    schar == PRO_LK201_RETURN || schar == PRO_LK201_DO))
+          {
+            if (schar == PRO_LK201_LEFT || schar == PRO_LK201_RIGHT)
+              pro_speed_step(schar == PRO_LK201_LEFT ? -1 : 1);
+            else
+              pro_speed_set("max");
+            pro_menu_speed_changed();
             retchar = PRO_NOCHAR;
           }
           else if (pro_menu_active == MENU_MC7004)

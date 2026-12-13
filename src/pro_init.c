@@ -22,6 +22,7 @@
 #ifdef PRO
 #include "simh/pdp11_defs.h"
 #include <stdlib.h>
+#include <string.h>
 #include <unistd.h>
 
 #include "term/term_gfx.h"
@@ -33,6 +34,17 @@
 
 extern t_stat ttclose (void); /* from scp_tty.c */
 extern int PC; /* from pdp11_cpu */
+
+static int set_menu_transparency(const char *s)
+{
+    long value;
+    if (!s || !*s || s[strspn(s, "0123456789")]) return 0;
+    value = strtol(s, NULL, 10);
+    if (value < 0 || value > 100) return 0;
+    pro_menu_transparency = (int)value;
+    return 1;
+}
+
 
 #ifdef IOTRACE
 FILE	*iotfptr = NULL;
@@ -433,6 +445,10 @@ int		custom_rom = 0;
 	          custom_rom = 1;
 	          printf("Loaded ROM: %s\n", strv[0]);
 	        }
+	        else if (scmp(stra, "cpu_mips", -1, 1, 1, numpar) > -1)
+	        {
+	          if (!pro_speed_set(strv[0])) error = 1;
+	        }
 	        else if (scmp(stra, "mc7004_pc105", -1, 1, 1, numpar) > -1)
 	        {
 	          if (scmp(strv[0], "on", -1, 1, 1, 1) > -1)
@@ -641,6 +657,10 @@ int		custom_rom = 0;
 
 	        /* Screen gamma */
 
+	        else if (scmp(stra, "menu_transparency", -1, 1, 1, numpar) > -1)
+	        {
+	          if (!set_menu_transparency(strv[0])) error = 1;
+	        }
 	        else if (scmp(stra, "screen_gamma", -1, 1, 1, numpar) > -1)
 	        {
 	          pro_screen_gamma = atoi(strv[0]);

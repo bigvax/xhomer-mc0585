@@ -274,7 +274,7 @@ void pro_sdl_overlay_init (int psize, int cmode, int bpixel, int wpixel)
 #endif
 	  pro_sdl_overlay_data = SDL_CreateRGBSurface( (SDL_SWSURFACE | SDL_SRCALPHA), PRO_VID_SCRWIDTH, PRO_VID_SCRHEIGHT, ProSDLDepth, rmask, gmask, bmask, amask);
 
-	  sdl_blackpixel = SDL_MapRGBA(pro_sdl_overlay_data->format, 0, 0, 0, (255-PRO_OVERLAY_A));
+	  sdl_blackpixel = SDL_MapRGBA(pro_sdl_overlay_data->format, 0, 0, 0, PRO_MENU_ALPHA(255));
 	  sdl_whitepixel = SDL_MapRGBA(pro_sdl_overlay_data->format, 255, 255, 255, 255);
 
 	  pro_sdl_overlay_on = 0;

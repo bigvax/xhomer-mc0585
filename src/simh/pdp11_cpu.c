@@ -1687,6 +1687,8 @@ if (PRO_EQ[pro_eq_ptr] != 0)
 }
 
 pro_eq_ptr = (pro_eq_ptr + 1) & PRO_EQ_MASK;
+if (pro_speed_kips && !(pro_eq_ptr % PRO_SPEED_BATCH))
+    pro_speed_wait();
 
 #endif
 PC = (PC + 2) & 0177777;				/* incr PC, mod 65k */

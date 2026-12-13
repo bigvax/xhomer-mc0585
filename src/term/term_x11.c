@@ -373,7 +373,7 @@ void pro_x11_overlay_init (int psize, int cmode, int bpixel, int wpixel)
 	  if (cmode == 1)
 	    overlay_a = PRO_OVERLAY_MAXA;
 	  else
-	    overlay_a = PRO_OVERLAY_A;
+	    overlay_a = PRO_MENU_ALPHA(PRO_OVERLAY_MAXA);
 
 	  pro_overlay_data = (unsigned char *)malloc(PRO_VID_SCRWIDTH*PRO_VID_MEMHEIGHT*pixsize);
 	  pro_overlay_alpha = (unsigned char *)malloc(PRO_VID_SCRWIDTH*PRO_VID_MEMHEIGHT);
@@ -665,6 +665,28 @@ static void mc_load_positions(void)
             mc_positions[i] = pc_position(desc->names->keys[i].name);
     if (desc) XkbFreeKeyboard(desc, XkbAllComponentsMask, True);
     XkbSetDetectableAutoRepeat(ProDisplay, True, &supported);
+}
+
+/* Reserve only the previously unused keypad operators, on both layouts. */
+static unsigned char speed_held[256];
+
+static int speed_key(KeySym sym, unsigned code, int down)
+{
+    if (code >= sizeof speed_held) return 0;
+    if (speed_held[code]) {
+        if (!down) speed_held[code] = 0;
+        return 1;
+    }
+    switch (sym) {
+    case XK_KP_Subtract: if (down) pro_speed_step(-1); break;
+    case XK_KP_Add:      if (down) pro_speed_step(1); break;
+    case XK_KP_Divide:   if (down) pro_speed_set("1"); break;
+    case XK_KP_Multiply: if (down) pro_speed_set("max"); break;
+    default: return 0;
+    }
+    speed_held[code] = down;
+    if (down) pro_menu_speed_changed();
+    return 1;
 }
 
 static int mc_position_code(KeySym sym)
@@ -1779,6 +1801,7 @@ int		eventtype;
 	  {
 	    case FocusOut:
 	    case FocusIn:
+	      if (eventtype == FocusOut) memset(speed_held, 0, sizeof speed_held);
 	      if (MC_ACTIVE && event.xfocus.mode == NotifyNormal)
 	        mc_focus(eventtype == FocusIn);
 	      break;
@@ -1805,6 +1828,7 @@ int		eventtype;
 #endif
 #endif
 	      key = XLookupKeysym((XKeyEvent*)&event, 0);
+	      if (speed_key(key, event.xkey.keycode, eventtype == KeyPress)) break;
 	      if (MC_ACTIVE) {
 	        mc_x_event(key, event.xkey.keycode, eventtype == KeyPress);
 	        break;
@@ -1828,6 +1852,7 @@ int		eventtype;
 #endif
 #endif
 	      key = XLookupKeysym((XKeyEvent*)&event, 0);
+	      if (speed_key(key, event.xkey.keycode, eventtype == KeyPress)) break;
 	      if (MC_ACTIVE) {
 	        mc_x_event(key, event.xkey.keycode, eventtype == KeyPress);
 	        break;
@@ -2200,14 +2225,21 @@ unsigned char	*image_data;
 	/* Check if title needs to be updated */
 
 	{
-	  static int last_mode = -2;
+	  static int last_mode = -2, last_speed = -1;
 	  int mode = MC_ACTIVE ? pro_mc7004_rus : -1;
-	  if (mode != last_mode) title_needs_update = 1;
+	  if (mode != last_mode || last_speed != pro_speed_kips) title_needs_update = 1;
+	  last_speed = pro_speed_kips;
 	  last_mode = mode;
 	}
 	if (title_needs_update && current_title)
 	{
-	  char *label = pro_mc7004_title(current_title);
+	  char caption[320];
+	  char *label;
+	  if (pro_speed_kips)
+	    snprintf(caption, sizeof caption, "%s [%.1f MIPS]", current_title, pro_speed_kips / 1000.0);
+	  else
+	    snprintf(caption, sizeof caption, "%s [MAX]", current_title);
+	  label = pro_mc7004_title(caption);
 	  if (!label) return;
 	  title_needs_update = 0;
 #ifdef DGA
