@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>История изменений — Xhomer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="en" href="../change_log.html">
+</head>
+<body>
+<header><strong>Xhomer · DEC Pro 350</strong><a href="index.html">Содержание</a><a lang="en" href="../change_log.html" target="_top">English</a></header>
+<main>
+<h1>История изменений</h1>
+<h3 id="16-сентября-2006-года">16 сентября 2006 года</h3>
+<ul>
+<li>Для более точной эмуляции F11 из регистра MMR3 убраны биты 0–2.</li>
+<li>Добавлена эмуляция интерфейса сервисного терминала. Реализованы только функции порта принтера, без MicroODT. Интерфейс нужен установочной дискете 2.9BSD. См. параметр <code>maint_mode</code>.</li>
+<li>Добавлена побайтовая запись в видеопамять, которую использует 2.9BSD.</li>
+<li>Появилась экспериментальная регулировка периодических прерываний, чтобы часы не отставали на медленных компьютерах. По умолчанию <code>int_throttle</code> отключён.</li>
+<li>Часть кода <code>pro_clk</code> переписана, чтобы обойтись без 64-битных целых чисел.</li>
+<li>В дополнение к Makefile появились два сценария. Минимальный <code>make.simple</code> упрощает первую сборку на неподдерживаемых платформах. Сценарий <code>make.sgi</code> собирает Xhomer на SGI IRIX стандартным компилятором SGI MIPS.</li>
+<li>В раздел «Производительность» добавлены результаты измерений на разных компьютерах.</li>
+</ul>
+<h3 id="14-декабря-2003-года">14 декабря 2003 года</h3>
+<p>Первый общедоступный выпуск Xhomer.</p>
+
+</main>
+<footer><a href="control_menu.html">← Меню управления</a><a href="problems.html">Известные проблемы →</a><a href="index.html">Все разделы</a></footer>
+</body>
+</html>

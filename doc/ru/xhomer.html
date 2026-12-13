@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проект Xhomer — Xhomer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="en" href="../xhomer.html">
+</head>
+<body>
+<header><strong>Xhomer · DEC Pro 350</strong><a href="index.html">Содержание</a><a lang="en" href="../xhomer.html" target="_top">English</a></header>
+<main>
+<h1>Проект Xhomer</h1>
+<blockquote>
+<p>Это перевод документации исходного Xhomer для DEC Professional 350. В версии для Электроники МС 0585 меню открывается по <strong>Ctrl+Esc</strong>, в оригинале — по <strong>Ctrl+F1</strong>.</p>
+</blockquote>
+<p><img src="../title.gif" alt="Заставка Xhomer" /></p>
+<p>Xhomer эмулирует компьютер Pro 350 компании Digital Equipment Corporation (DEC). Эта машина на базе PDP-11 продавалась с начала до середины 1980-х годов. Эмулятор целиком написан на C и использует ядро процессора PDP-11 из <a href="http://simh.trailing-edge.com/">симулятора SIMH</a>.</p>
+<h3 id="supported_platforms">Поддерживаемые платформы</h3>
+<p>Xhomer работает в X Window System. Автор разрабатывал и проверял программу в Linux на x86, в последнее время — в Red Hat 8.0. Вероятно, она будет работать и в других Unix-подобных системах. Может потребоваться небольшая правка Makefile. Помимо исходного кода, автор распространял полностью статически скомпонованную версию для Linux x86.</p>
+<h3 id="quick_start">Быстрый запуск</h3>
+<p>Для демонстрации на Linux x86 нужны два файла из раздела загрузок — архив со статически скомпонованным Xhomer и образ жёсткого диска P/OS 3.2. В архиве программы только один исполняемый файл. Распакуйте оба файла в один каталог. Образ диска займёт около 67 МБ.</p>
+<pre class="sh"><code>gunzip -dc xhomer.static.tgz | tar xvf -
+gunzip pos32.rd.gz</code></pre>
+<p>Запустите <code>./xhomer.static</code>. Для выхода переведите фокус на окно эмулятора, нажмите Ctrl+F1 и выберите <strong>Shutdown emulator</strong>.</p>
+<h3 id="download">Загрузка файлов</h3>
+<p>В таблице приведены имена, размеры в байтах и контрольные суммы MD5 из оригинала. Это перечень исторических загрузок. В репозитории форка эти архивы отсутствуют.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Файл</th>
+<th>Содержимое</th>
+<th style="text-align: right;">Байт</th>
+<th>MD5</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>xhomer-12-14-03.tgz</code></td>
+<td>Исходный код версии 12-14-03</td>
+<td style="text-align: right;">312166</td>
+<td><code>7eab258f5a130be9950c2032a9e10946</code></td>
+</tr>
+<tr class="even">
+<td><code>xhomer.static.tgz</code></td>
+<td>Статическая сборка Linux x86 для быстрого запуска</td>
+<td style="text-align: right;">665086</td>
+<td><code>7dac40198073f476a384390f9f39006f</code></td>
+</tr>
+<tr class="odd">
+<td><code>pos32.rd.gz</code></td>
+<td>Диск P/OS 3.2 для быстрого запуска, 67 МБ после распаковки</td>
+<td style="text-align: right;">3789644</td>
+<td><code>a611327714417d9b629cd20e540ce974</code></td>
+</tr>
+<tr class="even">
+<td><code>venix2.rd.gz</code></td>
+<td>Диск Venix 2.0, 33 МБ после распаковки</td>
+<td style="text-align: right;">1749690</td>
+<td><code>22d5c154c11cc762f03d609ddbce4d0b</code></td>
+</tr>
+<tr class="odd">
+<td><code>pos32_install_floppies.tgz</code></td>
+<td>Установочные дискеты P/OS 3.2</td>
+<td style="text-align: right;">2955387</td>
+<td><code>25afdae87f37469e9f5cac088fda81dd</code></td>
+</tr>
+</tbody>
+</table>
+<p>Для входа в P/OS нажмите Return. В образе Venix 2.0 имя <code>root</code> открывает командную оболочку, а <code>demo</code> запускает демонстрацию графики. Обе учётные записи в этом образе без пароля.</p>
+<p>Некоторые браузеры убирают расширение <code>.gz</code>, хотя сам файл остаётся сжатым. В таком случае перед запуском <code>gunzip</code> верните расширение вручную.</p>
+<p><strong>Дополнение из редакции от 16 сентября 2006 года.</strong> Установочные дискеты нужны только для создания диска P/OS с нуля. В шаблоне страницы также указан образ RT-11 V5.3 — <code>rt11v53.rd.tgz</code>, 1 022 425 байт, MD5 <code>ce604ff437514808f820f93d33639167</code>. После распаковки он занимает 33 МБ. Выполните <code>gunzip -dc rt11v53.rd.tgz | tar xvf -</code> и прочитайте лицензионные файлы в архиве.</p>
+<h3 id="feedback">Обратная связь</h3>
+<p>Автор приветствует отзывы, вопросы, сообщения об ошибках и исправления. Особенно интересен опыт запуска других операционных систем, в том числе 2.9BSD и RT-11. Адрес для связи приведён ниже.</p>
+<p>Tarik Isani, 14 декабря 2003 года. <img src="../contact.gif" alt="Контактный адрес автора" /></p>
+
+</main>
+<footer><a href="emulated_hardware.html">Эмулируемое оборудование →</a><a href="index.html">Все разделы</a></footer>
+</body>
+</html>

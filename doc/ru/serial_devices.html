@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Клавиатура, принтер и порт связи — Xhomer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="en" href="../serial_devices.html">
+</head>
+<body>
+<header><strong>Xhomer · DEC Pro 350</strong><a href="index.html">Содержание</a><a lang="en" href="../serial_devices.html" target="_top">English</a></header>
+<main>
+<h1>Клавиатура, принтер и порт связи</h1>
+<p>Портам Pro можно назначить физические устройства компьютера или программные устройства эмулятора. Начальные назначения задаются в конфигурации, а во время работы их можно изменить через меню управления. За клавиатуру отвечает <code>kb</code>, за принтер — <code>ptr</code>, за порт связи — <code>com</code>.</p>
+<h3 id="устройства">Устройства</h3>
+<ul>
+<li><strong><code>serial0</code>, <code>serial1</code>, <code>serial2</code>, <code>serial3</code></strong> — каждому имени можно сопоставить отдельный физический порт компьютера. См. раздел «Файл конфигурации».</li>
+<li><strong><code>digipad</code></strong> — частичная эмуляция графического планшета GTCO Micro Digipad с помощью мыши X Window System. Реализация неполная, её надёжность не гарантируется.</li>
+<li><strong><code>lk201</code></strong> — эмуляция клавиатуры Pro средствами X Window System. См. таблицу «Клавиши LK201».</li>
+<li><strong><code>la50</code></strong> — частичная эмуляция принтера LA50. Преобразует графические команды Sixel, которые выдаёт P/OS, в команды PCL. Параметр <code>la50</code> определяет, куда отправлять результат, а <code>la50_dpi</code> задаёт плотность печати.</li>
+<li><strong><code>null</code></strong> — фиктивное устройство. Соответствующий порт остаётся неподключённым.</li>
+</ul>
+<h3 id="примеры-подключения">Примеры подключения</h3>
+<p>Для эмуляции клавиатуры Pro с помощью клавиатуры X Window System укажите <code>kb = lk201</code>.</p>
+<p>Чтобы подключить порт связи Pro к первому последовательному порту типичного ПК с Linux, назначьте ему <code>/dev/ttyS0</code>. Номер <code>serial0</code> выбран произвольно.</p>
+<pre class="ini"><code>serial0 = /dev/ttyS0
+com = serial0</code></pre>
+<p>Следующий пример подключает порт принтера Pro к лазерному принтеру HP PCL с разрешением 300 точек на дюйм на порту <code>/dev/lp0</code>. При этом эмулируется печать графики Sixel на LA50. Номер <code>serial1</code> также выбран произвольно.</p>
+<pre class="ini"><code>serial1 = /dev/lp0
+la50 = serial1
+la50_dpi = 300
+ptr = la50
+lp_workaround = on</code></pre>
+<p>Доступ к физическим портам зависит от прав на файлы устройств. В исходном руководстве для систем с ограниченным доступом упомянут запуск с правами root. См. раздел «Сборка Xhomer».</p>
+
+</main>
+<footer><a href="display.html">← Экран</a><a href="lk201_mapping.html">Клавиши LK201 →</a><a href="index.html">Все разделы</a></footer>
+</body>
+</html>

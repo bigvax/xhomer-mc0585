@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Файл конфигурации — Xhomer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="en" href="../configuration_file.html">
+</head>
+<body>
+<header><strong>Xhomer · DEC Pro 350</strong><a href="index.html">Содержание</a><a lang="en" href="../configuration_file.html" target="_top">English</a></header>
+<main>
+<h1>Файл конфигурации</h1>
+<p>Xhomer читает параметры при запуске. Приоритет имеет <code>~/.xhomerrc</code>. Если его нет, используется <code>xhomer.cfg</code> из текущего каталога. Пустые строки и строки, начинающиеся с <code>#</code>, пропускаются.</p>
+<p>Ниже приведены <strong>встроенные значения исходного Xhomer при отсутствии обоих файлов</strong>. У готового профиля МС 0585 свои настройки.</p>
+<h3 id="экран">Экран</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Параметр</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>screen = window</code></td>
+<td>Начальный режим. <code>window</code> открывает окно, <code>full</code> включает полноэкранный режим.</td>
+</tr>
+<tr class="even">
+<td><code>window_position = 0, 0</code></td>
+<td>Желаемые координаты X и Y левого верхнего угла окна относительно левого верхнего угла экрана. Передаются X-серверу как подсказка.</td>
+</tr>
+<tr class="odd">
+<td><code>window_scale = 2</code></td>
+<td>Масштаб по вертикали в окне.</td>
+</tr>
+<tr class="even">
+<td><code>full_scale = 3</code></td>
+<td>Масштаб по вертикали на полном экране.</td>
+</tr>
+<tr class="odd">
+<td><code>screen_gamma = 10</code></td>
+<td>Целое число, равное желаемой гамме, умноженной на 10. См. раздел «Экран».</td>
+</tr>
+<tr class="even">
+<td><code>pcm = on</code></td>
+<td>Собственная палитра в режимах X с индексированными цветами, обычно 8-битных. При <code>off</code> палитра общая с другими приложениями. Свободных цветов может не хватить.</td>
+</tr>
+<tr class="odd">
+<td><code>framebuffers = 0</code></td>
+<td>Число буферов кадра на полном экране. Ноль включает автоматическое определение. Можно задать 1, 2 или 3.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="порты-и-печать">Порты и печать</h3>
+<pre class="ini"><code>serial0 =
+serial1 =
+serial2 =
+serial3 =</code></pre>
+<p>Можно задать до четырёх устройств компьютера. В Linux первому и второму последовательным портам обычно соответствуют <code>/dev/ttyS0</code> и <code>/dev/ttyS1</code>. Можно указать и устройство параллельного порта <code>/dev/lp</code>. Его драйвер не сообщает о заполнении буфера записи, поэтому нужен параметр <code>lp_workaround</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Параметр</th>
+<th>Назначение и допустимые значения</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>la50 = null</code></td>
+<td>Устройство для вывода данных эмулятора принтера LA50. Выберите <code>serial0</code>…<code>serial3</code> или <code>null</code>.</td>
+</tr>
+<tr class="even">
+<td><code>la50_dpi = 300</code></td>
+<td>Плотность печати PCL для LA50 в точках на дюйм.</td>
+</tr>
+<tr class="odd">
+<td><code>kb = lk201</code></td>
+<td>Порт клавиатуры. Обычные варианты — <code>lk201</code> или одно из устройств <code>serial0</code>…<code>serial3</code>.</td>
+</tr>
+<tr class="even">
+<td><code>ptr = null</code></td>
+<td>Порт принтера. Допустимы <code>la50</code>, <code>serial0</code>…<code>serial3</code> и <code>null</code>.</td>
+</tr>
+<tr class="odd">
+<td><code>com = null</code></td>
+<td>Порт связи. Варианты те же, что у <code>ptr</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="накопители">Накопители</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Параметр</th>
+<th>Назначение</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rd_dir = ./</code></td>
+<td>Каталог образов жёсткого диска.</td>
+</tr>
+<tr class="even">
+<td><code>rx_dir = ./</code></td>
+<td>Каталог образов дискет.</td>
+</tr>
+<tr class="odd">
+<td><code>rd0 = pos32.rd</code></td>
+<td>Имя образа жёсткого диска.</td>
+</tr>
+<tr class="even">
+<td><code>rx0 =</code></td>
+<td>Имя образа дискеты первого дисковода. По умолчанию пусто.</td>
+</tr>
+<tr class="odd">
+<td><code>rx1 =</code></td>
+<td>Имя образа дискеты второго дисковода. По умолчанию пусто.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="часы-обслуживание-и-совместимость">Часы, обслуживание и совместимость</h3>
+<p><strong><code>force_year = -1</code>.</strong> Значение от 0 до 99 принудительно задаёт год, который возвращают часы реального времени. Значение −1 отключает подмену. Параметр помогает обойти ошибку 2000 года в старых ОС. Например, Venix отказывается считывать время, если год выходит за пределы 70–99.</p>
+<p><strong><code>maint_mode = off</code>.</strong> Значение <code>on</code> имитирует замыкание контактов 8 и 9 порта принтера. Программам Pro становятся доступны регистры интерфейса сервисного терминала. Так установочная дискета 2.9BSD запускает начальный командный интерфейс через порт принтера.</p>
+<p><strong><code>int_throttle = off</code>.</strong> Значение <code>on</code> включает экспериментальную регулировку периодических прерываний. Если эмулятор отстаёт от реального времени, частота прерываний возрастает. Если к моменту следующего прерывания гостевая ОС ещё не обработала предыдущее, эмулятор откладывает новые прерывания, пока система не наверстает отставание. Точность эмуляции при этом немного снижается, зато часы реального времени идут точнее, особенно на медленных компьютерах. Влияние режима на разные ОС Pro до конца не изучено.</p>
+<p><strong><code>nine_workaround = off</code>.</strong> Значение <code>on</code> включает обход ошибок полноэкранного режима DGA только для X-сервера #9 I128.</p>
+<p><strong><code>libc_workaround = off</code>.</strong> Значение <code>on</code> предотвращает сбой при переходе из DGA в окно на системах с библиотекой C старше glibc 2.0. В современных системах Linux этот обход не нужен.</p>
+<p><strong><code>lp_workaround = off</code>.</strong> Укажите <code>on</code>, если один из последовательных портов эмулятора подключён к устройству параллельного порта Linux (<code>/dev/lp</code>). Обход действует сразу на все четыре устройства <code>serial0</code>…<code>serial3</code>, в том числе на обычные последовательные порты.</p>
+
+</main>
+<footer><a href="running.html">← Запуск Xhomer</a><a href="control_menu.html">Меню управления →</a><a href="index.html">Все разделы</a></footer>
+</body>
+</html>

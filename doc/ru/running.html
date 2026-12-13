@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Запуск Xhomer — Xhomer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="en" href="../running.html">
+</head>
+<body>
+<header><strong>Xhomer · DEC Pro 350</strong><a href="index.html">Содержание</a><a lang="en" href="../running.html" target="_top">English</a></header>
+<main>
+<h1>Запуск Xhomer</h1>
+<p>При запуске Xhomer ищет файл настроек сначала в домашнем каталоге (<code>~/.xhomerrc</code>), затем в текущем (<code>xhomer.cfg</code>). Формат одинаков. Образец <code>xhomer.cfg</code> поставляется с исходным кодом. Проверьте его по разделу «Файл конфигурации». Если нет ни одного из файлов, действуют встроенные настройки. Эмулятор попробует загрузить <code>pos32.rd</code> из текущего каталога.</p>
+<p>Подготовьте загрузочный образ дискеты или жёсткого диска из раздела «Загрузка файлов». Проверьте путь в настройках. Поставлявшийся с оригиналом пример искал <code>pos32.rd</code> в каталоге <code>..</code>, на уровень выше текущего. Запустите <code>./xhomer</code>.</p>
+<p>В заголовке окна отображаются время работы в секундах, производительность процессора в тысячах команд в секунду (TIPS) и состояние четырёх светодиодов Pro. Ноль означает, что индикатор погашен, единица — что он горит.</p>
+<p>Ознакомьтесь также с разделом «Известные проблемы».</p>
+
+</main>
+<footer><a href="building.html">← Сборка Xhomer</a><a href="configuration_file.html">Файл конфигурации →</a><a href="index.html">Все разделы</a></footer>
+</body>
+</html>

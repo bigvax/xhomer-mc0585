@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чтение и запись дискет RX50 — Xhomer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="en" href="../rx50_floppies.html">
+</head>
+<body>
+<header><strong>Xhomer · DEC Pro 350</strong><a href="index.html">Содержание</a><a lang="en" href="../rx50_floppies.html" target="_top">English</a></header>
+<main>
+<h1>Чтение и запись дискет RX50</h1>
+<p>Эмулятор не работает с физическими дискетами RX50 напрямую. В Linux можно перенести содержимое дискеты в файл и обратно. Нужен дисковод 5¼ дюйма ёмкостью 1,2 МБ. На компьютере с дисководом добавьте в <code>/etc/fdprm</code> строку параметров RX50.</p>
+<pre class="text"><code>#               size sec/t hds trk stre  gap rate spec1 fmt_gap
+RX50             800    10   1  80    0 0x14 0x01  0xDF    0x18</code></pre>
+<p>В примере дисковод доступен как <code>/dev/fd1</code>. Проверьте имя устройства. Для задания параметров выполните от имени root команду <code>setfdprm /dev/fd1 RX50</code>.</p>
+<p>Считать всю дискету в файл можно командой</p>
+<pre class="sh"><code>dd if=/dev/fd1 of=floppy_image</code></pre>
+<p>Должен получиться файл размером 409 600 байт. Обратная операция <strong>перезапишет всю дискету</strong>. Убедитесь, что выбрали нужный дисковод.</p>
+<pre class="sh"><code>dd if=floppy_image of=/dev/fd1</code></pre>
+<p>Автор успешно читал дискеты Pro этим способом. При чтении записанных им дискет на настоящем Pro иногда возникали проблемы с последними двумя дорожками.</p>
+
+</main>
+<footer><a href="pro_software.html">← Программы для Pro 350</a><a href="screen_shots.html">Снимки экрана →</a><a href="index.html">Все разделы</a></footer>
+</body>
+</html>

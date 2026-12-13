@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Производительность — Xhomer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="en" href="../performance.html">
+</head>
+<body>
+<header><strong>Xhomer · DEC Pro 350</strong><a href="index.html">Содержание</a><a lang="en" href="../performance.html" target="_top">English</a></header>
+<main>
+<h1>Производительность</h1>
+<p>По оценке автора, скорость настоящего Pro лишь ненамного превышала 0,3 MIPS (миллиона команд в секунду). Скорость эмуляции зависит от нагрузки. На Pentium III 866 МГц под Red Hat Linux 8.0 автор получал от 1 MIPS при интенсивной прокрутке в окне до 5 MIPS при простое в P/OS.</p>
+<p>Профилирование ядра J11 из SIMH с помощью <code>gprof</code> при работе разных гостевых ОС показало, что много времени уходит на преобразование виртуальных адресов в физические. Небольшой кеш преобразований, по сути простой TLB, повысил общую производительность Xhomer примерно на 10%.</p>
+<p>Результаты получены в главном меню P/OS без действий пользователя. TIPS — тысячи команд в секунду.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Компьютер</th>
+<th>Процессор</th>
+<th>ОС</th>
+<th>Компилятор</th>
+<th style="text-align: right;">TIPS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Dell Precision 370</td>
+<td>Pentium 4 Prescott, 3,6 ГГц</td>
+<td>Linux 2.4.18</td>
+<td>GCC 3.2</td>
+<td style="text-align: right;">19 300</td>
+</tr>
+<tr class="even">
+<td>Dell PowerEdge 400SC</td>
+<td>Pentium 4 Northwood, 2,26 ГГц</td>
+<td>Linux 2.4.24</td>
+<td>GCC 3.2</td>
+<td style="text-align: right;">11 000</td>
+</tr>
+<tr class="odd">
+<td>IBM ThinkPad T41</td>
+<td>Pentium M Banias, 1,4 ГГц</td>
+<td>Linux 2.4.21</td>
+<td>GCC 3.3.1</td>
+<td style="text-align: right;">8 400</td>
+</tr>
+<tr class="even">
+<td>Apple PowerBook G4</td>
+<td>PowerPC G4, 1 ГГц</td>
+<td>Mac OS 10.3.3</td>
+<td>GCC 3.3</td>
+<td style="text-align: right;">4 400</td>
+</tr>
+<tr class="odd">
+<td>Intel OR840</td>
+<td>Pentium III Coppermine, 666 МГц</td>
+<td>Linux 2.4.21</td>
+<td>GCC 3.3.1</td>
+<td style="text-align: right;">3 700</td>
+</tr>
+<tr class="even">
+<td>Intel VS440FX</td>
+<td>Pentium Pro, 150 МГц</td>
+<td>Linux 2.2.19</td>
+<td>GCC 3.2</td>
+<td style="text-align: right;">800</td>
+</tr>
+<tr class="odd">
+<td>WebPal</td>
+<td>ARM 710, 40 МГц</td>
+<td>Linux 2.4.18</td>
+<td>GCC 2.95.2</td>
+<td style="text-align: right;">30</td>
+</tr>
+</tbody>
+</table>
+<p>Обозначения процессоров в оригинале — P4-P (Prescott), P4-N (Northwood), P3-C (Coppermine), PPRO (Pentium Pro) и PM-B (Banias).</p>
+
+</main>
+<footer><a href="emulated_hardware.html">← Эмулируемое оборудование</a><a href="pro_software.html">Программы для Pro 350 →</a><a href="index.html">Все разделы</a></footer>
+</body>
+</html>

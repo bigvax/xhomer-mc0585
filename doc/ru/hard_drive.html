@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Жёсткий диск — Xhomer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="en" href="../hard_drive.html">
+</head>
+<body>
+<header><strong>Xhomer · DEC Pro 350</strong><a href="index.html">Содержание</a><a lang="en" href="../hard_drive.html" target="_top">English</a></header>
+<main>
+<h1>Жёсткий диск</h1>
+<p>Xhomer эмулирует один жёсткий диск с помощью файла размером до 71 МБ. Для размеров из таблицы эмулятор сам определяет геометрию диска.</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Размер в байтах</th>
+<th style="text-align: right;">Головок</th>
+<th style="text-align: right;">Цилиндров</th>
+<th style="text-align: right;">Секторов на дорожке</th>
+<th>Тип диска</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">5 013 504</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">153</td>
+<td style="text-align: right;">16</td>
+<td>RD50 5M</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5 326 848</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">153</td>
+<td style="text-align: right;">17</td>
+<td>RD50 5M</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10 027 008</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">306</td>
+<td style="text-align: right;">16</td>
+<td>RD51 10M</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10 653 696</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">306</td>
+<td style="text-align: right;">17</td>
+<td>RD51 10M</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">20 152 320</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">615</td>
+<td style="text-align: right;">16</td>
+<td>RD31 21M</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">21 411 840</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">615</td>
+<td style="text-align: right;">17</td>
+<td>RD31 21M</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">33 554 432</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">16</td>
+<td>RD52 36M</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">35 651 584</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">17</td>
+<td>RD52 36M</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">40 304 640</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">820</td>
+<td style="text-align: right;">16</td>
+<td>RD32 43M</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">42 823 680</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">820</td>
+<td style="text-align: right;">17</td>
+<td>RD32 43M</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">67 108 864</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1024</td>
+<td style="text-align: right;">16</td>
+<td>RD53 71M</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">71 303 168</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1024</td>
+<td style="text-align: right;">17</td>
+<td>RD53 71M</td>
+</tr>
+</tbody>
+</table>
+<p>Для остальных размеров задайте геометрию вручную. Каждый сектор занимает 512 байт.</p>
+<p><strong>Размер файла в байтах = число головок × число цилиндров × число секторов на дорожке × 512.</strong></p>
+<p>Каталог задаётся параметром <code>rd_dir</code>, имя файла — параметром <code>rd0</code>. Например, для образа Venix 2.0 из текущего каталога укажите</p>
+<pre class="ini"><code>rd_dir = .
+rd0 = venix2.rd</code></pre>
+<p>Чтобы создать собственный пустой образ <code>image.rd</code> размером 6 144 000 байт, выполните в командной оболочке Linux следующую команду. Если такой файл уже существует, команда перезапишет его.</p>
+<pre class="sh"><code>dd if=/dev/zero of=image.rd bs=6144000 count=1</code></pre>
+<p>Подключите диск с шестью головками, 200 цилиндрами и десятью секторами на дорожке.</p>
+<pre class="ini"><code>rd0 = image.rd, 6, 200, 10</code></pre>
+<p>Новый диск пуст, поэтому для загрузки понадобится образ загрузочной дискеты. См. раздел «Дисководы RX50».</p>
+<p>Если нет файла настроек или в нём не указан образ жёсткого диска, исходный Xhomer попытается открыть <code>pos32.rd</code> в текущем каталоге.</p>
+<p>По наблюдениям автора, у физических дисков Pro по 17 секторов на дорожке. P/OS и Venix, по-видимому, не обращаются к 17-му сектору. Для экономии места можно использовать варианты с 16 секторами из таблицы.</p>
+
+</main>
+<footer><a href="floppy_drive.html">← Дисководы RX50</a><a href="display.html">Экран →</a><a href="index.html">Все разделы</a></footer>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сборка Xhomer — Xhomer</title>
+<link rel="stylesheet" href="style.css">
+<link rel="alternate" hreflang="en" href="../building.html">
+</head>
+<body>
+<header><strong>Xhomer · DEC Pro 350</strong><a href="index.html">Содержание</a><a lang="en" href="../building.html" target="_top">English</a></header>
+<main>
+<h1>Сборка Xhomer</h1>
+<p>Скачайте архив с исходным кодом, распакуйте его и перейдите в каталог <code>xhomer-&lt;версия&gt;</code>. Для Linux обычно достаточно следующих действий.</p>
+<ol type="1">
+<li>Выполните <code>make clean</code>.</li>
+<li>Выполните <code>make</code>. Получится исполняемый файл <code>xhomer</code> с динамической компоновкой.</li>
+<li>При необходимости выполните <code>make xhomer.static</code>, чтобы получить статически скомпонованный файл <code>xhomer.static</code>.</li>
+</ol>
+<p>В оригинале описан ещё один необязательный шаг. Сценарий <code>setuid_root_xhomer</code> запрашивал пароль root и давал всем только что собранным исполняемым файлам Xhomer права суперпользователя. Это требовалось старому полноэкранному режиму DGA, а при некоторых настройках доступа — последовательным портам и порту принтера. В других случаях этот шаг не требовался.</p>
+<blockquote>
+<p><strong>Для МС 0585.</strong> Обычной оконной сборке права root не нужны. Не назначайте эмулятору setuid. Используйте инструкцию по сборке форка.</p>
+</blockquote>
+<p>Makefile рассчитан на GNU Make (<code>gmake</code>) и GCC. В других версиях Unix и Unix-подобных системах могут понадобиться небольшие изменения. На HP-UX и Solaris с установленными GCC и GNU Make этот Makefile работал без правок.</p>
+<p>В исходной версии Makefile пытался автоматически обнаружить DGA1 и DGA2. При ошибках определения можно было задать режим вручную. Подробности приведены в комментариях Makefile.</p>
+
+</main>
+<footer><a href="screen_shots.html">← Снимки экрана</a><a href="running.html">Запуск Xhomer →</a><a href="index.html">Все разделы</a></footer>
+</body>
+</html>
