@@ -24,7 +24,7 @@ sh tests/mc7004.sh
 
 [Скачать оба образа диска одним архивом](https://github.com/bigvax/xhomer-mc0585/raw/refs/heads/sdlhomer/images/pros-2.03-games.tar.xz) · [SHA-256](images/SHA256SUMS)
 
-Архив уже есть в клоне. Для запуска поместите своё ПЗУ МС 0585 в `roms/mc0585.rom`. Из корня проекта выполните
+Архив и [ПЗУ МС 0585](roms/mc0585.rom) уже есть в клоне. В `xhomer.cfg` выбран этот образ ПЗУ. Из корня проекта выполните
 
 ```sh
 sha256sum -c images/SHA256SUMS &&

@@ -7,7 +7,6 @@ pos32.rd
 sdlhomer
 
 # Local MC 0585 images and build output
-/roms/mc0585.rom
 /DISKS/*.rd
 /xhomer
 /PRODISKS/
