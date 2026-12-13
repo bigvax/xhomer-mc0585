@@ -566,7 +566,7 @@ int	i;
 	strcpy(item[9], "выполнил Максим Живлюк");
 	strcpy(item[10], "https://github.com/bigvax/");
 	strcpy(item[11], "xhomer-mc0585");
-	strcpy(item[12], "");
+	strcpy(item[12], "bigvax@mail.ru");
 	strcpy(item[13], "Назад");
 
 	pro_menu_print(pro_menu_start);
