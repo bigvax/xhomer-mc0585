@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="doc/pros-02-03-green.webp" alt="Загрузка ПРОС 02.03 на Электронике МС 0585">
+  <img src="doc/pros-crt.svg" width="100%" alt="Загрузка ПРОС 02.03 на Электронике МС 0585">
 </p>
 
 # Xhomer для Электроники МС 0585
