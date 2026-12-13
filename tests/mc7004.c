@@ -48,7 +48,7 @@ static void menu_test(void)
 {
     int i;
     pro_ptr = pro_com = pro_la50device = &pro_null;
-    pro_rd_file = "dw0-yo.rd";
+    pro_rd_file = "pros-2.03-games.rd";
     pro_x11_overlay_init(1, 1, 0, 255);
     pro_mc7004_pc105 = pro_mc7004_lk_digits = pro_mc7004_extra = 1;
     down(XK_Control_L); tap(XK_Escape); up(XK_Control_L);

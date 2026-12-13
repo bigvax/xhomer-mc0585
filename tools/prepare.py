@@ -46,8 +46,8 @@ def extend(data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("source", type=Path, help="исходный образ dw0.rd")
-    parser.add_argument("output", type=Path, help="новый файл dw0-yo.rd")
+    parser.add_argument("source", type=Path, help="исходный образ ПРОС 2.03")
+    parser.add_argument("output", type=Path, help="новый файл с поддержкой ё, Ё и №")
     args = parser.parse_args()
     try:
         data = bytearray(args.source.read_bytes())

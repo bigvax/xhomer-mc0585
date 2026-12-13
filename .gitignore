@@ -12,3 +12,4 @@ sdlhomer
 /PRODISKS/
 /DISKS/
 *.rd
+!/images/pros-2.03-games.rd

@@ -651,7 +651,7 @@ int	i;
 	sprintf(item[1], "Экран       : %s", pro_screen_full?"полный экран":"окно");
 	pro_menu_concat(item[2], "Дискета 0   : ", pro_rx_file[0], MENU_MAXFILELEN);
 	pro_menu_concat(item[3], "Дискета 1   : ", pro_rx_file[1], MENU_MAXFILELEN);
-	pro_menu_concat(item[4], "Жёсткий диск: ", pro_rd_file, MENU_MAXFILELEN);
+	pro_menu_concat(item[4], "Диск RD0: ", pro_rd_file, MENU_MAXFILELEN);
 	pro_menu_print_serial(item[5], "Порт связи  : ", pro_com, pro_com_port);
 	pro_menu_print_serial(item[6], "Принтер     : ", pro_ptr, pro_ptr_port);
 	pro_menu_print_serial(item[7], "Клавиатура  : ", pro_kb_orig, pro_kb_port);

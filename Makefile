@@ -197,6 +197,14 @@ OBJECTS = $(SOURCES:%.c=%.o)
 
 all: xhomer
 
+# The emulator writes to its working disk. Keep the tracked image pristine.
+.PHONY: working-disk
+working-disk:
+	mkdir -p DISKS PRODISKS
+	@test -e DISKS/pros-2.03-games.rd || cp -n images/pros-2.03-games.rd DISKS/
+
+xhomer xhomer.static: | working-disk
+
 src/pro_menu.o src/term/term_curses.o: src/pro_menu_ru.h
 src/term/term_x11.o src/term/term_sdl.o: src/pro_font.h src/pro_font_ru.h src/pro_menu_ru.h
 
