@@ -50,7 +50,7 @@
 
 #define MENU_TOP_NUM	14			/* number of top level menu items */
 #define MENU_SERIAL_NUM	9			/* number of serial menu items */
-#define MENU_ABOUT_NUM	13			/* number of about menu items */
+#define MENU_ABOUT_NUM	14			/* number of about menu items */
 
 #define MENU_TOP	0
 #define MENU_SERIAL	1
@@ -555,18 +555,19 @@ int	i;
 	sprintf(title, "О программе Xhomer");
 
 	strcpy(item[0], "Эмулятор DEC Professional 350");
-	strcpy(item[1], "Автор Xhomer: Tarik Isani");
-	strcpy(item[2], "Ядро PDP-11 из SIMH");
-	strcpy(item[3], "");
-	strcpy(item[4], "Адаптацию под МС 0585");
-	strcpy(item[5], "и перевод на русский язык");
-	strcpy(item[6], "выполнил Максим Живлюк");
-	strcpy(item[7], "");
-	strcpy(item[8], "http://xhomer.isani.org/");
-	strcpy(item[9], "https://github.com/bigvax/");
-	strcpy(item[10], "xhomer-mc0585");
-	strcpy(item[11], "xhomer@isani.org");
-	strcpy(item[12], "Назад");
+	strcpy(item[1], "Ядро PDP-11 из SIMH");
+	strcpy(item[2], "");
+	strcpy(item[3], "Автор Xhomer: Tarik Isani");
+	strcpy(item[4], "http://xhomer.isani.org/");
+	strcpy(item[5], "xhomer@isani.org");
+	strcpy(item[6], "");
+	strcpy(item[7], "Адаптацию под МС 0585");
+	strcpy(item[8], "и перевод на русский язык");
+	strcpy(item[9], "выполнил Максим Живлюк");
+	strcpy(item[10], "https://github.com/bigvax/");
+	strcpy(item[11], "xhomer-mc0585");
+	strcpy(item[12], "");
+	strcpy(item[13], "Назад");
 
 	pro_menu_print(pro_menu_start);
 	pro_menu_bar(pro_menu_pos-pro_menu_start);
